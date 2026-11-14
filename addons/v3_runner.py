@@ -87,6 +87,11 @@ def parse_arm(spec):
         params.setdefault("k", 1); params.setdefault("m", 6); params.setdefault("mode", "n1")
         if params["mode"] not in ("n0", "n1", "n2"):
             raise ValueError(spec + ": mode must be n0|n1|n2")
+    elif head == "v3_sv":                           # direction A (exploratory): D1 + structure-aware surrogate
+        for kk, dv in (("k", 1), ("m", 6), ("mode", "a1"), ("q", 0.5), ("nmin", 20), ("rho_min", 0.3)):
+            params.setdefault(kk, dv)
+        if params["mode"] not in ("a1", "a2"):
+            raise ValueError(spec + ": mode must be a1|a2")
     elif head == "v3_nov":                          # dedup + surrogate veto + novelty slot (D3 on top of D1)
         params.setdefault("k", 1); params.setdefault("m", 6); params.setdefault("src", "gini")
         params.setdefault("veto", 0.3); params.setdefault("cmin", 0.05)
@@ -101,6 +106,7 @@ def run_cell_v3(arm, seed, common, space, cev):
     d_ref = gv.pop_diversity(pop.members)
     counter = v3_ops.ArchCounter(pop.evaluator, space, v3_ops.common_counts(common, space), v3_ops.common_descs(common, space))
     guide_time = 0.0
+    sv_cache = v3_ops.SurrogateCache(space)
     pop.evaluator = counter
     nb101.set_seed(R.branch_seed(seed))
     evals0, t0 = cev.n, time.perf_counter()
@@ -135,6 +141,14 @@ def run_cell_v3(arm, seed, common, space, cev):
             elif arm.spec.startswith("v3_nb"):
                 ops = gv.vanilla_operators(pop)
                 ops.screen = v3_ops.make_nb_screen(space, counter, arm.p("k"), st, pop, arm.p("mode"))
+                ops.screen_pairs = int(arm.p("m"))
+                gv.evolve_with(pop, ops, st)
+            elif arm.spec.startswith("v3_sv"):
+                t_fit = time.perf_counter()
+                model = v3_ops.fit_surrogate(pop, space, sv_cache, int(arm.p("nmin")), float(arm.p("rho_min")), st)
+                guide_time += time.perf_counter() - t_fit
+                ops = gv.vanilla_operators(pop)
+                ops.screen = v3_ops.make_sv_screen(space, counter, arm.p("k"), st, sv_cache, model, arm.p("mode"), float(arm.p("q")))
                 ops.screen_pairs = int(arm.p("m"))
                 gv.evolve_with(pop, ops, st)
             elif arm.spec.startswith("v3_nov"):

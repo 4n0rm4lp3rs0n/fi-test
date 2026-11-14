@@ -189,6 +189,45 @@ class TestV3(unittest.TestCase):
                 el2 = v3_ops.eligible_neighbors(space, C, g, [], 1)
                 self.assertNotIn(keys[0], [v3_ops.arch_key(space, x) for x in el2]); C.counts = {}
 
+    def test_sv_neutral_and_gated_equal_D1(self):
+        """v3_sv with q=0 (no veto) and with an unreachable activation threshold must reproduce D1 bit for bit."""
+        out = tempfile.mkdtemp()
+        try:
+            run(out, ["v3_dedup:k=1,m=6", "v3_sv:k=1,m=6,mode=a1,q=0", "v3_sv:k=1,m=6,mode=a1,q=0.5,nmin=9999"], [11, 22])
+            by = {}
+            for v in cells(out).values():
+                by.setdefault(v["seed"], {})[v["arm"]] = v
+            for s, d in by.items():
+                ref = [h["best_so_far"] for h in d["v3_dedup:k=1,m=6"]["history"]]
+                self.assertEqual(ref, [h["best_so_far"] for h in d["v3_sv:k=1,m=6,mode=a1,q=0"]["history"]])
+                self.assertEqual(ref, [h["best_so_far"] for h in d["v3_sv:k=1,m=6,mode=a1,q=0.5,nmin=9999"]["history"]])
+        finally:
+            shutil.rmtree(out, True)
+
+    def test_sv_arms_budget_activation_and_logging(self):
+        out = tempfile.mkdtemp()
+        try:
+            run(out, ["v3_sv:k=1,m=6,mode=a1,q=0.5", "v3_sv:k=1,m=6,mode=a2"], [11])
+            for fn, c in cells(out).items():
+                self.assertEqual(c["n_evals"], 76, fn)
+                self.assertEqual(sum(1 for _ in open(os.path.join(out, "cands", fn[:-5] + ".jsonl"))), 76, fn)
+                active = sum(h.get("sv_active", 0) for h in c["history"])
+                self.assertGreater(active, 0, fn)                          # the activation rule must switch on at some point
+                self.assertTrue(all(h["sv_distinct"] >= 1 for h in c["history"] if "sv_distinct" in h))
+        finally:
+            shutil.rmtree(out, True)
+
+    def test_sv_archive_and_surrogate_are_deterministic(self):
+        space = nb101.NASBench101Space()
+        pop = R.build_common(11, space, R.CountingEvaluator(R.make_evaluator("synthetic", None, space)))
+        cache = v3_ops.SurrogateCache(space)
+        X1, y1 = v3_ops.archive_from_pop(pop, space, cache); X2, y2 = v3_ops.archive_from_pop(pop, space, v3_ops.SurrogateCache(space))
+        self.assertTrue((X1 == X2).all() and (y1 == y2).all())
+        self.assertEqual(X1.shape[1], 19)
+        self.assertEqual(len(y1), len({v3_ops.arch_key(space, nb101.GenomeNB101(r["code"], r["operations"])) for r in pop.data["representation"]}))
+        m1 = v3_ops.fit_surrogate(pop, space, cache, 5, -1.0, {}); m2 = v3_ops.fit_surrogate(pop, space, cache, 5, -1.0, {})
+        self.assertTrue(m1 is not None and (m1.predict(X1) == m2.predict(X1)).all())
+
     def test_arm_parsing(self):
         a = V.parse_arm("v3_dedup:k=inf,m=6"); self.assertIsNone(a.p("k")); self.assertEqual(a.p("m"), 6)
         self.assertEqual(V.parse_arm("v3_dedup:k=2,m=3").p("k"), 2)
@@ -197,6 +236,8 @@ class TestV3(unittest.TestCase):
         with self.assertRaises(ValueError): V.parse_arm("v3_bogus:k=2,m=3")
         with self.assertRaises(ValueError): V.parse_arm("v3_nb:k=1,m=6,mode=zz")
         self.assertEqual(V.parse_arm("v3_nb:k=1,m=6,mode=n2").p("mode"), "n2")
+        sv = V.parse_arm("v3_sv:mode=a2"); self.assertEqual((sv.p("k"), sv.p("m"), sv.p("q"), sv.p("nmin"), sv.p("rho_min")), (1, 6, 0.5, 20, 0.3))
+        with self.assertRaises(ValueError): V.parse_arm("v3_sv:mode=zz")
         self.assertEqual(V.parse_arm("vanilla").kind, "vanilla")
 
     def test_seed_sets(self):

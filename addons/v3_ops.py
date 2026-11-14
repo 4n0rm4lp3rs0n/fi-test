@@ -15,6 +15,7 @@ from nasbench import api
 import random
 
 from addons import guided_v2 as gv
+from addons.v3_struct import struct_features
 from selfmade import nb101
 
 AVAILABLE_OPS = ["conv3x3-bn-relu", "conv1x1-bn-relu", "maxpool3x3"]    # nasbench config order (hash input)
@@ -246,4 +247,85 @@ def make_nb_screen(space, counter, k, stats, pop, mode):
             return c1, c2
         stats["nb_used"] = stats.get("nb_used", 0) + 1
         return c1, random.choice(cand)
+    return screen
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Direction A (exploratory): D1 + structure-aware surrogate. Uses ONLY observed validation accuracy and genome structure.
+# ----------------------------------------------------------------------------------------------------------------------
+class SurrogateCache(object):
+    """Per-cell cache of structure features (keyed by architecture hash)."""
+
+    def __init__(self, space):
+        self.space, self.feat = space, {}
+
+    def features(self, genome, key=None):
+        key = key if key is not None else arch_key(self.space, genome)
+        f = self.feat.get(key)
+        if f is None:
+            f = struct_features(self.space, genome)
+            self.feat[key] = f
+        return key, f
+
+
+def archive_from_pop(pop, space, cache):
+    """One row per architecture (hash): mean OBSERVED validation accuracy over every evaluation recorded in pop.data."""
+    acc = {}
+    for r, v in zip(pop.data["representation"], pop.data["validation_accuracy"]):
+        key, f = cache.features(nb101.GenomeNB101(r["code"], r["operations"]))
+        a = acc.setdefault(key, [f, []])
+        a[1].append(float(v))
+    keys = list(acc)
+    return np.stack([acc[k][0] for k in keys]), np.array([np.mean(acc[k][1]) for k in keys])
+
+
+def fit_surrogate(pop, space, cache, nmin, rho_min, stats):
+    """Random Forest (200 trees, fixed seed, no global RNG use) on the archive. Returns None (=> exact D1 rule) unless the archive
+    has >= nmin distinct architectures AND the 5-fold out-of-fold Spearman on the archive is >= rho_min."""
+    from scipy.stats import spearmanr
+    from sklearn.ensemble import RandomForestRegressor
+    from sklearn.model_selection import KFold
+    X, y = archive_from_pop(pop, space, cache)
+    stats["sv_distinct"] = int(len(y)); stats["sv_active"] = 0
+    if len(y) < nmin or len(y) < 8:
+        return None
+    oof = np.zeros(len(y))
+    for a, b in KFold(5, shuffle=True, random_state=0).split(X):
+        oof[b] = RandomForestRegressor(n_estimators=100, random_state=0, n_jobs=1).fit(X[a], y[a]).predict(X[b])
+    rho = spearmanr(oof, y)[0]
+    stats["sv_oof_rho"] = float(rho) if rho == rho else -1.0
+    if not (rho >= rho_min):
+        return None
+    stats["sv_active"] = 1
+    return RandomForestRegressor(n_estimators=200, random_state=0, n_jobs=1).fit(X, y)
+
+
+def make_sv_screen(space, counter, k, stats, cache, model, mode, q):
+    """mode a1: drop the lowest `q` fraction (by predicted value) of the ELIGIBLE children (unseen architecture, count < k), then take
+    the first two remaining in pool order (the D1 rule). mode a2: take the two children with the highest prediction.
+    model None, or fewer than 3 eligible children => the exact D1 rule. q = 0 reproduces D1 bit for bit."""
+    base = make_dedup_screen(space, counter, k, stats)
+
+    def screen(pool):
+        if model is None:
+            return base(pool)
+        keys = [arch_key(space, g) for g in pool]
+        seen, elig = set(), []
+        for i, key in enumerate(keys):
+            if key not in seen and (k is None or counter.counts.get(key, 0) < k):
+                seen.add(key); elig.append(i)
+        if len(elig) < 3:
+            return base(pool)
+        pred = model.predict(np.stack([cache.features(pool[i], keys[i])[1] for i in elig]))
+        stats["sv_slots"] = stats.get("sv_slots", 0) + 1
+        if mode == "a2":
+            order = sorted(range(len(elig)), key=lambda j: (-pred[j], j))
+            return pool[elig[order[0]]], pool[elig[order[1]]]
+        n_drop = int(q * len(elig))
+        drop = set(sorted(range(len(elig)), key=lambda j: (pred[j], j))[:n_drop])
+        keep = [elig[j] for j in range(len(elig)) if j not in drop]
+        if len(keep) < 2:
+            return base(pool)
+        stats["sv_vetoed"] = stats.get("sv_vetoed", 0) + n_drop
+        return pool[keep[0]], pool[keep[1]]
     return screen
