@@ -1,0 +1,16 @@
+# sha256 of the files frozen on 2026-11-19 (V4.1 preregistration). NEVER edit this file.
+# Format: <sha256>  <path relative to v4/>
+ef92ea2e85773b1c8d21b010cf28db9b814d40bec07d7ada6d64ce319a2aeb4d  configs/v4_1.yaml
+27352e2767dc7ce4b97d44aef339e27e568b624f51614dde7e496492579b582b  reports/03_preregistration.md
+5d2a80d0cd931f1eee49c5ce11b5f22133d5d2941d4e4c173e69f53bf7f2e29b  reports/04_protocol_ambiguities.md
+2c34f373eda68b767de5dc9a222ba346b492613be794aa42b7e28761076f626e  reports/01_v3_audit.md
+f4e3861d3c5646f32ad4a0a2ebba349c0d5c300cffd883e463328c7e361b9143  reports/02_codebase_map.md
+9c8a2127f358a49c6c9ac4a0351649f17c3e284fe199c5792385d1174dc1f2a8  src/v4_1/runner.py
+377b5d216ea7408176a75ca299bf065e4c9f631e51f2b79f04cf591622ef6cdd  src/v4_1/analyze.py
+9ad413dd1189465b658e4bfd3a6bd4b08c0c368710e752a0adccbf1830b33771  src/common/canon.py
+ce010163a8e05cd088e124f00fc8208a96848adb9bb42dfe6c2b8877ddbae390  src/common/jsonl.py
+5878e8a02e8e69ff47f326c9cc7da405caedcae8d44a42bd4cab6015601681e9  src/common/metrics.py
+603dad34f6aa719e56ac98cacd64b5a741fffe2c509aa324768b4c230b75d21f  src/common/proposals.py
+e69cd7df6b2f2dab688e446257845ec2e3d3addfbb5fb598fee6fed1369b2227  src/common/protocol.py
+c510d7c83a4730c31dca9c7cddef94dd520548515dee6fa2d55a8bea4476babc  src/common/stats.py
+5b9a048886025f56d4da46fe5dd274ed52d310f3ee2281ac01a5391167d743d9  src/common/tracking.py

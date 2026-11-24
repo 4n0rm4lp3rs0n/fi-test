@@ -77,7 +77,7 @@ class TestIndexing(unittest.TestCase):
     def test_archive_encoding_and_dedup(self):
         space, cev = fresh()
         random.seed(1)
-        pop = nbcore.Population(5, space, cev, logger=__import__("selfmade.null_logger", fromlist=["x"]).NullLogger(), elite_size=1, candidates_per_round=3)
+        pop = nbcore.Population(5, space, cev, logger=__import__("addons.null_logger", fromlist=["x"]).NullLogger(), elite_size=1, candidates_per_round=3)
         pop.initialize(); pop.evolve_loop(total_gen=2)
         arch = gv.build_archive(pop.data, space)
         self.assertLess(len(arch.y), len(pop.data["fitness"]))        # elites re-recorded each generation are dropped

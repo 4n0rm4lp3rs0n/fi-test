@@ -1,0 +1,81 @@
+# V4.1 – Cached Vanilla vs D1 (báo cáo xác nhận)
+
+Trạng thái: kết quả xác nhận theo `03_preregistration.md` (đóng băng 2026-11-19). Số liệu lấy từ `decision.json`, `paired_stats.csv`, `summary_by_arm.csv`, `per_seed.csv` và 4 hình do `analyze.py` sinh ra từ `v4/experiments/v4_1/confirmatory`. Phân tích oracle (kết quả thật của kiến trúc được chọn) chưa chạy; xem mục 9.
+
+## 1. Tóm tắt
+- **H-C1 (cùng 76 kiến trúc unique mới): D1 tương đương Cached Vanilla.** Δ = −0,00004, CI 95% [−0,00057; +0,00049], toàn bộ CI nằm trong biên ±0,001; p Holm = 0,94.
+- **H-C2 (cùng 76 evaluation calls): D1 tốt hơn Cached Vanilla.** Δ = +0,00347, CI 95% [+0,00282; +0,00409]; p Holm = 3,7×10⁻¹¹; D1 thắng 63, hòa 4, thua 8 trên 75 seed.
+- Hai kết quả nhất quán: trong 76 calls D1 thu được ~66,8 kiến trúc unique, Cached Vanilla chỉ ~18,5. D1 hơn khi ngân sách tính theo calls vì mỗi call cho nhiều kiến trúc khác nhau hơn; khi đồng bộ số kiến trúc unique thì không thấy lợi thế riêng của cơ chế chọn ứng viên của D1.
+- Giới hạn chính: Condition 1 không đồng bộ số generation/proposal (Cached Vanilla dùng ~219 generation, D1 ~23).
+- Phát hiện exploratory: Cached Vanilla thấp hơn Original Vanilla 0,0020 ở 76 calls. Chưa có giải thích đã kiểm chứng.
+
+## 2. Thiết kế và tuân thủ
+- Nhánh: Original Vanilla (code V3), Cached Vanilla (cùng operators, evaluator có cache theo canonical hash, trả draw đầu tiên), D1 (`k=1, m=6`, nguyên trạng V3). Genome 21 bit + 5 op, population 5, elite 1, tournament 3, 20 generation (1 chung + 19 nhánh).
+- Condition 1: dừng ở cuối generation đầu tiên có ≥ 76 unique mới, phân tích cắt đúng tại kiến trúc unique thứ 76. Condition 2: 76 calls đầu (tiền tố của cùng một lần chạy). Cache hit tính là 1 call, không tính là benchmark call.
+- Endpoint chính: best-so-far validation quan sát được (draw mà GA thấy), gồm giai đoạn chung. Test chỉ để báo cáo.
+- 75 seed `ss:20261116:75`, không trùng 820 seed V3 và dành sẵn. Benchmark: NAS-Bench-101 `nasbench_only108.tfrecord` (sha256 `4c39c393…5f4fd1`).
+- Thống kê: Δ = D1 − Cached Vanilla ghép cặp theo seed; bootstrap 20000; Wilcoxon hai phía; Holm trên {H-C1, H-C2}; biên thực tiễn 0,001.
+- Độ lệch so với protocol đã đóng băng: **không có**.
+
+## 3. Toàn vẹn dữ liệu
+- 225/225 cell hoàn tất (75 seed × 3 nhánh); không cell lỗi; `integrity_problems` rỗng; không `integrity_flags`.
+- Cached Vanilla: 41–872 generation (trung vị 173), 164–3488 calls; trần 3000 generation / 12000 proposal **không bị chạm**, nên không có dữ liệu bị cắt cụt. D1: 19–40 generation. Mọi cell của Cached Vanilla và D1 đạt mục tiêu unique.
+- sha256 `v4_1.yaml` trên máy người dùng khớp bảng đóng băng. Chưa nhận được `manifest.json` của lần chạy xác nhận (file gửi lên là của lần `regress`), nên chưa đối chiếu `config_sha256`/`records_sha256`/môi trường của chính lần chạy; `decision.json` ghi `config_version = 1.0-frozen`.
+
+## 4. Kết quả xác nhận
+| | Δ (D1 − Cached) | CI 95% | Thắng/hòa/thua | p Holm | Phân loại |
+|---|---|---|---|---|---|
+| H-C1, 76 unique | −0,00004 | [−0,00057; +0,00049] | 39/7/29 | 0,94 | equivalent |
+| H-C2, 76 calls | +0,00347 | [+0,00282; +0,00409] | 63/4/8 | 3,7×10⁻¹¹ | D1_better |
+
+SD của Δ: 0,00234 (H-C1), 0,00282 (H-C2). Hiệu ứng chuẩn hóa d_z = −0,02 và +1,23. MDE80 = 0,00076 và 0,00091, đủ nhỏ hơn biên 0,001 nên kết luận "tương đương" của H-C1 đạt được với n = 75.
+
+## 5. Mô tả theo nhánh (trung bình trên 75 seed)
+| | Original | Cached | D1 |
+|---|---|---|---|
+| Generation nhánh | 19 | 219,4 | 22,6 |
+| Calls | 76 | 877,6 | 90,5 |
+| Benchmark calls | 76 | 76,2 | 90,5 |
+| Unique mới (toàn run) | 20,1 | 76,2 | 77,3 |
+| Best @76 unique (SD) | – | 0,94651 (0,00166) | 0,94647 (0,00177) |
+| Best @76 calls (SD) | 0,94484 (0,00281) | 0,94284 (0,00280) | 0,94631 (0,00195) |
+| Unique trong 76 calls | 20,1 | 18,5 | 66,8 |
+| Tỉ lệ trùng trong 76 calls | 0,74 | 0,76 | 0,12 |
+D1 gọi nhánh fallback trung bình 9,9 lần/run (0–53). Thời gian wall-clock không có ý nghĩa vì benchmark là tra bảng.
+
+## 6. Hình
+- `best_vs_calls.png`: từ khoảng call thứ 5 D1 cao hơn cả hai nhánh còn lại, khoảng cách rộng dần; tại 76 calls: D1 ≈ 0,9463, Original ≈ 0,9448, Cached ≈ 0,9428.
+- `best_vs_unique.png`: hai đường gần như trùng nhau; D1 nhỉnh hơn nhẹ ở khoảng 20–55 unique (bằng mắt, ≲ 0,001; không kiểm định) và hội tụ ở 76.
+- `paired_differences.png`: Δ của H-C1 phân tán đối xứng quanh 0 (khoảng ±0,006); Δ của H-C2 lệch dương rõ, vài seed âm.
+- `unique_vs_calls.png`: D1 tăng gần tuyến tính (~0,88 unique/call); Original và Cached ~0,25 unique/call.
+
+## 7. Phân tích exploratory (Holm trong danh sách exploratory, không phải confirmatory)
+| So sánh (76 calls) | Δ | CI 95% | p Holm |
+|---|---|---|---|
+| D1 − Original, best val | +0,00147 | [+0,00079; +0,00215] | 0,001 |
+| Cached − Original, best val | −0,00200 | [−0,00269; −0,00132] | 2,4×10⁻⁶ |
+| D1 − Cached, unique mới | +48,2 | [+46,5; +50,0] | 7×10⁻¹³ |
+| D1 − Cached, observed test của kiến trúc chọn | +0,00293 | [+0,00210; +0,00375] | 3,4×10⁻⁷ |
+| Cached − Original, observed test | −0,00140 | [−0,00233; −0,00048] | 0,015 |
+| D1 − Cached, observed test @76 unique | +0,00019 | [−0,00063; +0,00099] | 1,0 |
+- D1 − Original cùng chiều với V3 nhưng nhỏ hơn: V3 (tính từ `results.zip`) cho +0,0017 đến +0,0024 trên các tập 40–100 seed; giá trị V3 confirm (+0,00174) nằm trong CI này.
+- Cached Vanilla kém Original Vanilla cả về validation lẫn observed test. Giả thuyết chưa kiểm chứng: Original được bốc lại nhiễu cho kiến trúc trùng nên best-so-far quan sát cao hơn (winner's curse có lợi); cache bỏ hiệu ứng đó. Phân tích oracle (mục 9) dùng để phân biệt đây là nhiễu quan sát hay chất lượng thật.
+- Hàng "D1 − Cached, unique mới @76 unique" luôn bằng 0 theo thiết kế (cắt đúng tại 76), không mang thông tin.
+
+## 8. Diễn giải và trả lời RQ1
+- **D1 có vượt Cached Vanilla không?** Tùy ngân sách. Ở 76 calls có (+0,0035, chắc chắn). Ở cùng số kiến trúc unique thì không (tương đương, CI hẹp hơn biên).
+- **Lợi ích đến từ đâu?** Bằng chứng ủng hộ việc D1 lấy được nhiều kiến trúc khác nhau hơn trong cùng số calls (loại duplicate). Không có bằng chứng về chất lượng trên mỗi kiến trúc unique cao hơn từ cơ chế chọn ứng viên. Phù hợp với Case B của protocol cho H-C1.
+- Cần đọc kèm A20: để có 76 unique, Cached Vanilla dùng nhiều hơn khoảng 10 lần số generation và proposal. "Tương đương" nói về ngân sách benchmark, không nói về chi phí tìm kiếm.
+
+## 9. Giới hạn và mối đe dọa tính hợp lệ
+- Endpoint là validation quan sát được từ một lần bốc nhiễu; best-so-far chứa winner's curse và nhánh Original hưởng lợi từ bốc lại. Test/oracle chưa được dùng để đánh giá chất lượng thật.
+- Một benchmark, population 5, 20 generation, D1 chỉ ở `k=1, m=6`; không suy ra cho cấu hình khác.
+- "Equivalent" chỉ trong biên ±0,001 (lấy từ `min_effect` của V3) cho điểm validation quan sát được tại 76 unique.
+- "Paired" nghĩa là cùng quần thể chung và cùng branch seed, không cùng quỹ đạo RNG.
+- Wilcoxon bỏ các cặp Δ = 0 (7 cặp ở H-C1, 4 cặp ở H-C2).
+- V3 chạy trên `nasbench_full`, V4 xác nhận trên `only108`; cổng hồi quy bit-identical với cả hai file trên 3 seed.
+
+## 10. Việc tiếp theo
+1. Chạy `oracle.py` (mục tiêu: kiểm tra selection bias và chất lượng thật; chỉ báo cáo, không đổi kết luận trên).
+2. Gửi `manifest.json` của lần chạy xác nhận để hoàn tất đối chiếu nguồn gốc.
+3. Thiết kế V4.2 (cần giải quyết A18 trước), dùng D1 làm nhánh tìm kiếm; sau đó V4.3, V4.4.

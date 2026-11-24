@@ -1,0 +1,40 @@
+{
+  "status": "complete_validated",
+  "source": "/mnt/f/vinh/vscs/fi/datas/NAS-Bench-201-v1_1-096897.pth",
+  "size_bytes": 5003180601,
+  "n_architectures": 15625,
+  "n_extra_architecture_tokens": 1,
+  "n_accuracy_groups": 281250,
+  "n_accuracy_scalars": 504725,
+  "trial_count_distribution": {
+    "1": 129400,
+    "2": 80201,
+    "3": 71649
+  },
+  "categories": {
+    "('12', 'ImageNet16-120', 'ori-test')": 15625,
+    "('12', 'ImageNet16-120', 'x-test')": 15625,
+    "('12', 'ImageNet16-120', 'x-valid')": 15625,
+    "('12', 'cifar10', 'ori-test')": 15625,
+    "('12', 'cifar10-valid', 'ori-test')": 15625,
+    "('12', 'cifar10-valid', 'x-valid')": 15625,
+    "('12', 'cifar100', 'ori-test')": 15625,
+    "('12', 'cifar100', 'x-test')": 15625,
+    "('12', 'cifar100', 'x-valid')": 15625,
+    "('200', 'ImageNet16-120', 'ori-test')": 15625,
+    "('200', 'ImageNet16-120', 'x-test')": 15625,
+    "('200', 'ImageNet16-120', 'x-valid')": 15625,
+    "('200', 'cifar10', 'ori-test')": 15625,
+    "('200', 'cifar10-valid', 'ori-test')": 15625,
+    "('200', 'cifar10-valid', 'x-valid')": 15625,
+    "('200', 'cifar100', 'ori-test')": 15625,
+    "('200', 'cifar100', 'x-test')": 15625,
+    "('200', 'cifar100', 'x-valid')": 15625
+  },
+  "output_file": "/mnt/f/vinh/vscs/fi/eda_results/nb201_full_accuracy_by_arch.csv",
+  "method": "streaming pickle opcode BINFLOAT under eval_acc1es of all trials; no torch.load",
+  "recovered_architecture_index": 14163,
+  "recovered_added_groups": 12,
+  "recovered_existing_groups_crosschecked": 6,
+  "validation": "Every architecture has exactly 18 valid final-epoch metric groups; all 18 (hp,dataset,split) combinations have 15,625 architectures."
+}

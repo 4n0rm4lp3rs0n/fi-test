@@ -1,0 +1,111 @@
+# V4.1 – Cached Vanilla vs D1. Cấu hình đóng băng cùng 03_preregistration.md.
+# Mọi thay đổi sau khi đóng băng phải ghi vào mục "Amendments" của preregistration.
+experiment_id: v4_1
+version: "1.0-frozen"          # đóng băng 2026-11-19; không sửa file này sau thời điểm này (xem Amendments trong 03)
+
+benchmark:
+  library: nasbench
+  # A21: cổng hồi quy PASS với cả nasbench_full lẫn nasbench_only108 (3 seed, bit-identical với V3). Chọn only108.
+  tfrecord: nasbench_only108.tfrecord
+  tfrecord_sha256: 4c39c3936e36a85269881d659e44e61a245babcb72cb374eacacf75d0e5f4fd1   # runner kiểm tra khi config đã frozen
+  query_epochs: 108
+  fitness: validation_accuracy        # của draw mà evaluator trả về (GA quan sát)
+  test_accuracy_use: report_only
+
+search_space:                         # giữ nguyên V3
+  layer_limit: 7
+  edge_limit: 9                       # kiểm trên ma trận thô, như V3
+  operations: [conv1x1-bn-relu, conv3x3-bn-relu, maxpool3x3]
+  n_edge_genes: 21
+  n_op_genes: 5
+
+ga:                                   # giữ nguyên V3 (exp_runner.POP_KW)
+  population_size: 5
+  elite_size: 1
+  tournament_size: 3                  # candidates_per_round
+  survivors: 1
+  mutation_rate: 0.05
+  selector: tournament
+  total_generations: 20
+  warmup_generations: 1               # giai đoạn chung: init + 1 generation = 9 calls
+  branch_generations_v3: 19           # 19 x 4 = 76 calls
+
+canonical_hash:
+  function: nasbench ModelSpec.hash_spec
+  canonical_ops: [conv3x3-bn-relu, conv1x1-bn-relu, maxpool3x3]   # = v3_ops.AVAILABLE_OPS
+
+branches:
+  - id: original_vanilla
+    desc: Vanilla V3 nguyên trạng, không cache (re-query duplicate, bốc lại noise)
+  - id: cached_vanilla
+    desc: Cùng operators vanilla; evaluator có cache theo canonical hash
+    cache:
+      key: canonical_hash
+      value: first_draw_result          # duplicate nhận lại đúng kết quả lần đầu
+      seed_from_shared_phase: true      # draw đầu tiên của mỗi hash trong giai đoạn chung
+      count_hit_as_call: true           # accounting Condition 2
+      count_hit_as_benchmark_call: false
+  - id: d1
+    desc: v3_dedup, giữ nguyên
+    k: 1
+    m: 6
+
+conditions:
+  c1_matched_unique:
+    compare: [cached_vanilla, d1]
+    unique_target_new: 76               # kiến trúc (hash) mới, không thuộc giai đoạn chung
+    analysis: truncate_at_76th_unique_new_in_evaluation_order
+    stop_rule: end_of_generation_when_cumulative_unique_new_ge_target
+    # Hiệu chỉnh bằng pilot ss:20261115:5 (A19): cached_vanilla cần 156-327 generation (624-1308 calls); D1 cần 21-25.
+    # Trần = đúng mức đã chạy thử ở pilot (5/5 seed đạt mục tiêu), ~9x giá trị lớn nhất quan sát được.
+    max_generations: {d1: 100, cached_vanilla: 3000}
+    cached_vanilla_proposal_limit: 12000                          # genome gửi tới evaluator trong giai đoạn nhánh
+    on_limit: record_termination_reason_and_mark_incomplete
+  c2_original_76_calls:
+    compare: [d1, cached_vanilla, original_vanilla]
+    branch_calls: 76                    # = 19 generation đầu (prefix của run C1)
+    analysis: prefix_of_same_run         # không chạy lại: quỹ đạo là hàm tất định của seed
+
+seeds:
+  confirmatory:
+    spec: "ss:20261116:75"              # SeedSequence(20261116).generate_state(75)
+    n: 75                               # chốt theo A10 (SD(Δ) V3 ≈ 0.0029)
+    values: [
+             3035110179, 1955721356, 712569191, 4058635788, 1535600108, 147615601,
+             810486256, 2558251038, 2909427617, 2851248303, 4264936810, 3598596699,
+             747406439, 1618348171, 3714128798, 3086901083, 1704896725, 2213438835,
+             2756777934, 1663561922, 3206095090, 2865000697, 944837486, 2588811819,
+             2955711591, 2942389436, 835138840, 3296690266, 944109102, 2629790402,
+             12990393, 1109468804, 3762621070, 980063351, 2183722807, 2872384208,
+             2869370476, 426041049, 3238800051, 1191840111, 58462903, 3654607497,
+             571156308, 3509121805, 3055020540, 739255533, 691179981, 4124413808,
+             3798779431, 1878638436, 3732413415, 24981144, 914857068, 1056130254,
+             3664316246, 1538219978, 3303050155, 1584329651, 3294794429, 4286930848,
+             2609561313, 2947982283, 4161522036, 3695340775, 3442674936, 2665091271,
+             3206166533, 516412194, 3739390601, 3006885508, 4099926496, 2461501650,
+             3266058855, 2652185928, 2532884903]
+  debug_pilot:                          # chỉ để debug; kết quả không dùng cho kết luận
+    spec: "ss:20261115:5"
+    values: [2487192875, 4085382250, 4104488757, 2508344652, 590932700]
+  branch_seed: "SeedSequence([seed, 1]).generate_state(1)[0]"   # = exp_runner.branch_seed
+
+statistics:
+  primary_family: [c1_primary, c2_primary]
+  delta: d1_minus_cached_vanilla
+  endpoint: final_best_so_far_validation
+  ci: {method: paired_bootstrap, level: 0.95, n_boot: 20000, rng_seed: 0}
+  tests: {primary: wilcoxon_signed_rank_two_sided, secondary: sign_test}
+  correction: holm
+  alpha: 0.05
+  practical_margin: 0.001
+  effect_size: d_z
+
+logging:
+  per_proposal: true
+  fields: [experiment_id, method_id, seed, generation, slot, proposal_idx, source,
+           code, operations, canonical_hash, valid, cache_hit, call_idx,
+           benchmark_call, unique_new_count, validation, test,   # repeat index không quan sát được qua query() (A14)
+           eligible, chosen, mutation_events, crossover_events, best_so_far,
+           runtime_s, termination_reason]
+  env: [python, numpy, pandas, scikit-learn, scipy, tensorflow, nasbench_git_sha, tfrecord_sha256]
+  out_dir: v4/experiments/v4_1        # không ghi đè v3; resume bỏ qua cell đã xong
