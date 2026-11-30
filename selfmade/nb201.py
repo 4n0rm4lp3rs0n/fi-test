@@ -17,9 +17,8 @@ NB201_EDGES = [(0, 1),(0, 2),(1, 2),
                 (0, 3),(1, 3),(2, 3)]
 
 class GenomeNB201(abstract.Genome):
-    # def __init__(self, code, operations):
-    def __init__(self, operations):
-        representation = {"operations" : operations}
+    def __init__(self, architecture):
+        representation = {"architecture" : architecture}
         super().__init__(representation)
     
     # @property
@@ -27,90 +26,76 @@ class GenomeNB201(abstract.Genome):
     #     return self.representation["code"]
     
     @property
+    def architecture(self):
+        return self.representation["architecture"]
+
+    @property
     def operations(self):
-        return self.representation["operations"]
+        return decode_operations(self.architecture)
     
 class NASBench201Evaluator(abstract.Evaluator):
-    def __init__(self, data_path, search_space, hp=12):
-        self.api = API(Path(data_path))
-        self.space = search_space
-        self.hp = hp
-    
-    def evaluate(self, genome):
-        decoded = self.space.decode(genome)
-        idx = self.api.query_index_by_arch(decoded)
 
-        info = self.api.get_more_info(idx, self.space, self.hp)
+    def __init__(self, data_path, dataset, hp=12):
+
+        self.api = API(Path(data_path))
+        self.dataset = dataset
+        self.hp = str(hp)
+
+    def evaluate(self, genome):
+
+        architecture = self.space.decode(genome)
+        idx = self.api.query_index_by_arch(architecture)
+        info = self.api.get_more_info(idx,self.dataset,hp=self.hp)
 
         return info["valid-accuracy"]
 
 class NASBench201Space(abstract.SearchSpace):
-    def __init__(self, operations = None):
+
+    def __init__(self, operations=None):
+
         if operations is None:
             operations = NB201_OPS
-            self.operations = operations
-        
+
+        self.operations = operations
+
     def random_genome(self):
-        ops = random_operation(self.operation)
-        return GenomeNB201(ops)
+        architecture = random_operation()
+        return GenomeNB201(architecture)
 
     def guided_genome(self, guidance):
-        pass
+        return super().guided_genome(guidance)
 
     def vanilla_crossover(self, parent1, parent2):
-        """
-        One-point crossover for NAS-Bench-201.
-
-        Args:
-            parent1: NAS-Bench-201 architecture string
-            parent2: NAS-Bench-201 architecture string
-
-        Returns:
-            child1, child2: architecture strings
-        """
-
-        # Decode architecture strings into operation IDs
         genes1 = decode_operations(parent1)
         genes2 = decode_operations(parent2)
 
         if len(genes1) != len(genes2):
             raise ValueError("Parents must have the same number of genes")
 
-        # Random crossover point
         cut = random.randint(1, len(genes1) - 1)
 
-        # Exchange genes after the crossover point
         child1_genes = genes1[:cut] + genes2[cut:]
         child2_genes = genes2[:cut] + genes1[cut:]
 
-        # Encode back into architecture strings
         child1 = encode_operations(child1_genes)
         child2 = encode_operations(child2_genes)
 
         return child1, child2
 
-    def vanilla_mutation(self, genome, avail_ops = None, chance=0.05):
-        """
-        Random-reset mutation for NAS-Bench-201.
+    def decode(self, genome):
+        return genome
 
-        Args:
-            genome: NAS-Bench-201 architecture string
-            avail_ops: Available operation IDs
-            chance: Probability of mutating each gene
-
-        Returns:
-            Mutated architecture string
-        """
+    def vanilla_mutation(self, genome, avail_ops=None, chance=0.05):
 
         if avail_ops is None:
-            avail_ops = list(range(len(NB201_OPS)))
+            avail_ops = list(range(len(self.operations)))
 
-        genes = decode_operations(genome)
+        genes = decode_operations(genome.architecture)
 
         for i in range(len(genes)):
+
             if random.random() < chance:
 
-                # Exclude the current operation
                 choices = [
                     op for op in avail_ops
                     if op != genes[i]
@@ -121,7 +106,9 @@ class NASBench201Space(abstract.SearchSpace):
 
                 genes[i] = random.choice(choices)
 
-        return encode_operations(genes)
+        mutated = encode_operations(genes)
+
+        return GenomeNB201(mutated)
 
     def decode(self, genome):
         return decode_operations(genome)
@@ -199,29 +186,3 @@ def random_operation():
 
     architecture = encode_operations(ops)
     return architecture
-
-
-# TESTING GROUND
-
-parent1 = encode_operations([1, 2, 3, 4, 0, 1])
-parent2 = encode_operations([2, 3, 1, 0, 4, 2])
-
-space = NASBench201Space()
-evaluator = NASBench201Evaluator(Path("./datas/NAS-Bench-201-v1_1-096897.pth"), 
-                                 "cifar100")
-# Crossover
-child1, child2 = space.vanilla_crossover(parent1, parent2)
-print(evaluator.evaluate)
-
-print("Parent 1:", parent1)
-print("Parent 2:", parent2)
-print("Child 1: ", child1)
-print("Child 2: ", child2)
-
-# Mutation
-mutated = space.vanilla_mutation(child1, chance=0.2)
-
-print("Mutated:", mutated)
-print("Decoded:", decode_operations(mutated))
-
-print(evaluator.evaluate(mutated))
