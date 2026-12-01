@@ -59,6 +59,10 @@ class NASBench101Space(abstract.SearchSpace):
 
         self.layer_limit = layer_limit
         self.edge_limit = edge_limit
+        self.config = {
+            "edge_limit": edge_limit,
+            "layer_limit": layer_limit,
+        }
 
         if operations is None:
             operations = [

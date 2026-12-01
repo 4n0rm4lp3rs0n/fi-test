@@ -30,27 +30,8 @@ class GenomeNB201(abstract.Genome):
     @property
     def architecture(self):
         return encode_operations(self.operations)
-    
-class NASBench201Evaluator(abstract.Evaluator):
-
-    def __init__(self, data_path, dataset, hp=12):
-
-        self.api = API(Path(data_path))
-        self.space = NASBench201Space(dataset)
-        self.hp = str(hp)
-        self.dataset = dataset
-
-    def evaluate(self, genome):
-        
-        architecture = self.space.decode(genome)
-        
-        idx = self.api.query_index_by_arch(architecture)
-        info = self.api.get_more_info(idx,self.dataset,hp=self.hp)
-        
-        return info["valid-accuracy"]
 
 class NASBench201Space(abstract.SearchSpace):
-
     def __init__(self, dataset, operations=None):
 
         if operations is None:
@@ -58,6 +39,12 @@ class NASBench201Space(abstract.SearchSpace):
 
         self.operations = operations
         self.dataset = dataset
+        self.config = {
+            "operations": self.operations.copy(),
+            "dataset": self.dataset
+        }
+
+        print("Space created")
 
     def random_genome(self):
         architecture = random_operation()
@@ -85,24 +72,23 @@ class NASBench201Space(abstract.SearchSpace):
 
     def vanilla_mutation(self, genome, avail_ops=None, chance=0.05):
 
+        # given ops should be numericalized in nb201
         if avail_ops is None:
             avail_ops = list(range(len(self.operations)))
+        else:
+            listed_ops = list(range(len(avail_ops)))
+            avail_ops = listed_ops
 
-        print(genome.architecture)
         genes = decode_operations(genome)
 
         for i in range(len(genes)):
-
             if random.random() < chance:
-
                 choices = [
                     op for op in avail_ops
                     if op != genes[i]
                 ]
-
                 if not choices:
                     raise ValueError("No alternative operations available")
-
                 genes[i] = random.choice(choices)
 
         return GenomeNB201(genes)
@@ -142,6 +128,27 @@ class NASBench201Space(abstract.SearchSpace):
             "states": list(range(len(self.operations))),
             "index": index,
             "mutable": True
+        }
+
+class NASBench201Evaluator(abstract.Evaluator):
+
+    def __init__(self, data_path, space : NASBench201Space, hp=12):
+
+        self.api = API(Path(data_path))
+        self.space = space
+        self.hp = str(hp)
+
+    def evaluate(self, genome):
+        
+        architecture = genome.architecture
+        
+        idx = self.api.query_index_by_arch(architecture)
+        info = self.api.get_more_info(idx,self.space.dataset,hp=self.hp)
+        
+        return {
+            "fitness": info["valid-accuracy"],
+            "validation_accuracy": info["valid-accuracy"],
+            "test_accuracy": info["test-accuracy"],
         }
 
 def encode_operations(operations):
