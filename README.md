@@ -12,3 +12,5 @@ then in cmd: venv37/Scripts/activate.bat
 pip install -r requirements.txt
 
 pip install -e .
+
+NOT RECOMMENDED to run it on Antigravity (fck Jedi)

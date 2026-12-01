@@ -441,11 +441,16 @@ class FeatureImportance(abstract.FeatureImportance):
         X = df.drop(columns=["fitness"]).copy()
 
         for c in X.columns:
-            if pd.api.types.is_numeric_dtype(X[c]):
-                continue
-            le = LabelEncoder()
-            X[c] = le.fit_transform(X[c].astype(str))
-            encoders[c] = le
+            metadata = self.space.get_feature_metadata(c)
+            if metadata is not None and metadata["type"] == "categorical":
+                le = LabelEncoder()
+                X[c] = le.fit_transform(X[c].astype(str))
+                encoders[c] = le
+            elif not pd.api.types.is_numeric_dtype(X[c]):
+                le = LabelEncoder()
+                X[c] = le.fit_transform(X[c].astype(str))
+                encoders[c] = le
+                
         self.data = pd.concat([X,y], axis = 1)
         if encoders:
             self.encoders = encoders
