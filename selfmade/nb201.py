@@ -45,6 +45,14 @@ class NASBench201Space(abstract.SearchSpace):
         }
 
         print("Space created")
+        
+    @property
+    def sparsity_rate(self):
+        if not self.operations:
+            return 0.5
+
+        none_count = self.operations.count("none")
+        return none_count / len(self.operations)
 
     def random_genome(self):
         architecture = random_operation()
@@ -76,8 +84,9 @@ class NASBench201Space(abstract.SearchSpace):
         if avail_ops is None:
             avail_ops = list(range(len(self.operations)))
         else:
-            listed_ops = list(range(len(avail_ops)))
-            avail_ops = listed_ops
+            avail_ops = [
+                self.operations.index(op) if isinstance(op, str) else op for op in avail_ops
+            ]
 
         genes = decode_operations(genome)
 

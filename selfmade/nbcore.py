@@ -147,8 +147,7 @@ class Population:
         next_generation = self.elitism(self.elite_size)
 
         # Trace for visualization
-        self.trace("elitism",elites=[{"id": self.logger.genome_id(g),
-                       **self.logger.snapshot(g),}for g in next_generation] if self.logger else [],)
+        self.trace("elitism",elites=[self.trace_genome(g) for g in next_generation] if self.logger else [],)
 
         while len(next_generation) < self.population_size:
             while True:
@@ -160,9 +159,10 @@ class Population:
 
             # Trace for visualization        
             self.trace("selection",
-                       parent1={"id": self.logger.genome_id(parent1),**self.logger.snapshot(parent1),},
-                       parent2={"id": self.logger.genome_id(parent2),**self.logger.snapshot(parent2),},)
-
+                       parent1=self.trace_genome(parent1),
+                       parent2=self.trace_genome(parent2),
+            )
+            
             child1, child2 = self.crossover(parent1, parent2)
 
             if child1 is None and child2 is None:
@@ -172,38 +172,32 @@ class Population:
 
             # Trace for visualization
             self.trace("crossover",
-                        parent1_id=self.logger.genome_id(parent1),
-                        parent2_id=self.logger.genome_id(parent2),
-                        child1={"id": self.logger.genome_id(child1),**self.logger.snapshot(child1),},
-                        child2={"id": self.logger.genome_id(child2),**self.logger.snapshot(child2),},
+                        parent1_id=self.trace_genome(parent1),
+                        parent2_id=self.trace_genome(parent2),
+                        child1= self.trace_genome(child1),
+                        child2= self.trace_genome(child2),
                         )
 
             child1_mut = self.mutation(child1)
             child2_mut = self.mutation(child2)
 
             # Trace for visualization
-            self.trace("mutation",
-                child1_before={
-                    "id": self.logger.genome_id(child1),**self.logger.snapshot(child1),
-                },
-                child1_after={
-                    "id": self.logger.genome_id(child1_mut),**self.logger.snapshot(child1_mut),
-                },
-                child2_before={
-                    "id": self.logger.genome_id(child2),**self.logger.snapshot(child2),
-                },
-                child2_after={
-                    "id": self.logger.genome_id(child2_mut),**self.logger.snapshot(child2_mut),},
+            self.trace(
+                "mutation",
+                child1_before=self.trace_genome(child1),
+                child1_after=self.trace_genome(child1_mut),
+                child2_before=self.trace_genome(child2),
+                child2_after=self.trace_genome(child2_mut),
             )
 
             for child in (child1_mut, child2_mut):
                 self.single_evaluation(child)
 
                 # Trace for visualization
-                self.trace("evaluation",
-                        child_id=self.logger.genome_id(child),
-                        genome=self.logger.snapshot(child),
-                        )
+                self.trace(
+                    "evaluation",
+                    genome=self.trace_genome(child),
+                )
 
                 if len(next_generation) < self.population_size:
                     next_generation.append(child)
@@ -365,6 +359,14 @@ class Population:
                 phase,
                 **details,
             )
+            
+    def trace_genome(self, genome):
+        if self.logger is None:
+            return None
+        return {
+            "id": self.logger.genome_id(genome),
+            **self.logger.snapshot(genome),
+        }
 
 class FeatureImportance(abstract.FeatureImportance):
     """Extract values from previous runs"""
@@ -798,11 +800,13 @@ class Guidance:
         self.edge_limit = config["edge_limit"]
         self.mrate = config["mutation_rate"]
         
-        sbit = self.layer_limit * (self.layer_limit - 1) // 2
-        if self.edge_limit is not None and 0 <= self.edge_limit <= sbit:
-            self.sparsity_rate = np.clip(self.edge_limit / sbit, 1e-6, 1 - 1e-6)
-        else:
-            self.sparsity_rate = 0.5
+        # sbit = self.layer_limit * (self.layer_limit - 1) // 2
+        # if self.edge_limit is not None and 0 <= self.edge_limit <= sbit:
+        #     self.sparsity_rate = np.clip(self.edge_limit / sbit, 1e-6, 1 - 1e-6)
+        # else:
+        #     self.sparsity_rate = 0.5
+        
+        self.sparsity_rate = self.space.sparsity_rate
 
         self.G = np.clip(self.r2 * abs(self.corr) * (1 - self.p_val) / (1 + self.mae), 0, 1)
         self.kappa = np.clip(self.r2, 0.0, 1.0)

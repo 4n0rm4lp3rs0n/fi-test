@@ -84,6 +84,23 @@ class NASBench101Space(abstract.SearchSpace):
         self.key_data["bit_key"] = (self.key_data["bit_label"], self.key_data["bit_type"])
         self.key_data["layer_key"] = (self.key_data["layer_label"], self.key_data["layer_type"])
         
+    @property
+    def sparsity_rate(self):
+        max_edges = self.layer_limit * (self.layer_limit - 1) // 2
+
+        if (
+            self.edge_limit is not None
+            and 0 <= self.edge_limit <= max_edges
+            and max_edges > 0
+        ):
+            return np.clip(
+                self.edge_limit / max_edges,
+                1e-6,
+                1 - 1e-6
+            )
+
+        return 0.5
+        
     def random_genome(self):
         ops = random_operation(self.layer_limit, self.operations)
         dims = len(ops) - 1
