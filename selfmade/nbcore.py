@@ -796,8 +796,6 @@ class Guidance:
         self.mae = self.fi["mae"]
         self.corr = self.fi["corr"]
         self.p_val = self.fi["p_value"]
-        self.layer_limit = config["layer_limit"]
-        self.edge_limit = config["edge_limit"]
         self.mrate = config["mutation_rate"]
         
         # sbit = self.layer_limit * (self.layer_limit - 1) // 2
@@ -934,7 +932,12 @@ class Guidance:
             feature = row["feature"]
             I_j = row["I_norm"]
 
-            all_dist = (self.population[feature].value_counts(normalize=True))
+            metadata = self.space.get_feature_metadata(feature)
+            if metadata is None:
+                raise ValueError(f"No metadata found for feature: {feature}")
+            states = metadata["states"]
+            all_dist = (self.population[feature].value_counts(normalize=True)
+                        .reindex(states,fill_value=0.0))
             tdf = tendency_df[tendency_df["feature"] == feature]
             tendency_map = (tdf.set_index("state")["tendency"].to_dict())
 
@@ -1083,3 +1086,7 @@ def full_guided(pop_size: int, evo_loop: int, space, evaluator, p_split = 0.5,
     gui = Guidance(space, imp, van_res.config)
     gui.sortNsplit()
     gui.calculate_guidance()
+
+def set_seed(seed):
+    random.seed(seed)
+    np.random.seed(seed)

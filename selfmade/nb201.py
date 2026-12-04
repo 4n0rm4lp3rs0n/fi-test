@@ -139,13 +139,105 @@ class NASBench201Space(abstract.SearchSpace):
             "mutable": True
         }
 
+    def guided_crossover(self, parent1, parent2, guidance):
+
+        genes1 = decode_operations(parent1)
+        genes2 = decode_operations(parent2)
+
+        child1_genes = []
+        child2_genes = []
+
+        f1 = max(float(parent1.fitness), 0.0)
+        f2 = max(float(parent2.fitness), 0.0)
+
+        if f1 + f2 > 0:
+            base_parents = f1 / (f1 + f2)
+        else:
+            base_parents = 0.5
+
+        op_label = "operations"
+        op_key = (op_label, "categorical")
+
+        for i, (op1, op2) in enumerate(zip(genes1, genes2), start=1):
+
+            feature = f"{op_label}{i}"
+
+            # Feature importance
+            weight = guidance.get_weight(op_key, feature)
+
+            # Operation tendencies
+            t1 = guidance.get_tendency(feature, op1)
+            t2 = guidance.get_tendency(feature, op2)
+
+            t_min, t_max = guidance.get_tendency_range(feature)
+            span = t_max - t_min
+
+            if span > 0:
+                tendency_difference = (t1 - t2) / span
+            else:
+                tendency_difference = 0.0
+
+            # Probability of inheriting parent 1's operation
+            probability = base_parents + weight * tendency_difference
+            probability = np.clip(probability, 0.0, 1.0)
+
+            if random.random() < probability:
+                child1_genes.append(op1)
+                child2_genes.append(op2)
+            else:
+                child1_genes.append(op2)
+                child2_genes.append(op1)
+
+        child1 = GenomeNB201(child1_genes)
+        child2 = GenomeNB201(child2_genes)
+
+        return child1, child2
+
+    def guided_mutation(self, genome, avail_ops, guidance):
+
+        genes = decode_operations(genome)
+        new_genes = genes.copy()
+
+        # Convert operation names to IDs if necessary
+        avail_ops = [
+            self.operations.index(op) if isinstance(op, str) else int(op)
+            for op in avail_ops
+        ]
+
+        op_label = "operations"
+        op_key = (op_label, "categorical")
+
+        for i, current_op in enumerate(genes, start=1):
+
+            feature = f"{op_label}{i}"
+
+            mutation_prob = guidance.get_feature(
+                op_key,
+                "mutation_prob",
+                feature
+            )
+
+            if random.random() < mutation_prob:
+
+                choices = [
+                    op for op in avail_ops
+                    if op != current_op
+                ]
+
+                if choices:
+                    new_genes[i - 1] = random.choice(choices)
+
+        return GenomeNB201(new_genes)
+
 class NASBench201Evaluator(abstract.Evaluator):
 
     def __init__(self, data_path, space : NASBench201Space, hp=12):
 
-        self.api = API(Path(data_path))
+        self.api = API(Path(data_path), verbose=False)
         self.space = space
         self.hp = str(hp)
+
+        print("Evaluator created")
 
     def evaluate(self, genome):
         

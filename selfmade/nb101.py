@@ -637,10 +637,6 @@ def parse_out(path_dir : Path, run_res : dict, eval_res : dict):
     with open(path_dir / "config.json", "w") as c:
         json.dump(cfg, c, indent=4)
 
-def set_seed(seed):
-    random.seed(seed)
-    np.random.seed(seed)
-
 # testing ground
     
 if __name__ == "__main__":
