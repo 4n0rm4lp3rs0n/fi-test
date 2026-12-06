@@ -7,17 +7,18 @@
 | 1 Preregistration V4.1 | **FROZEN 2026-11-19** (`reports/03`, `04`, `configs/v4_1.yaml`) |
 | 2 V4.1 chạy xác nhận | **XONG**: 225/225 cell (75 seed x 3 nhánh), 0 lỗi, 0 integrity flag |
 | 2 V4.1 báo cáo | `reports/v4_1_report.md` (viết từ decision.json, paired_stats.csv, summary_by_arm.csv, per_seed.csv, 4 hình) |
-| V4.1 oracle (report-only) | script `src/v4_1/oracle.py` viết xong, CHƯA chạy |
-| V4.2 / V4.3 / V4.4 | chưa bắt đầu (V4.2 cần giải quyết A18 trước) |
+| V4.1 oracle (report-only) | XONG 2026-11-23 (375 cell); tóm tắt ở `v4_1_report.md` mục 10 |
+| V4.2 | Quyết định D1-D6 đã chốt; `06_v4_2_preregistration.md` + `configs/v4_2.yaml` (DRAFT); code `src/v4_2/{runner,analyze,verify,outcomes}.py`, `src/common/selection.py`, tests: 56 test pass (có repo); dev-stage 15 seed chạy trong sandbox; CHỜ người dùng chạy dev-stage trên máy thật và so với số tham chiếu (06, mục 9) rồi mới đóng băng |
+| V4.3 / V4.4 | chưa bắt đầu |
 
 ## Kết quả chính V4.1 (xác nhận, n=75)
 - H-C1 (76 unique): D1 - Cached = -0.00004, CI [-0.00057, +0.00049], Holm p 0.94 -> equivalent (biên +/-0.001).
 - H-C2 (76 calls): D1 - Cached = +0.00347, CI [+0.00282, +0.00409], Holm p 3.7e-11 -> D1_better.
 - Lưu ý A20: Condition 1 không đồng bộ số generation/proposal (Cached ~219 gen, D1 ~23).
 
-## Nguồn gốc / còn thiếu
-- sha256 `v4_1.yaml` trên máy người dùng khớp bảng đóng băng. `decision.json` ghi `config_version = 1.0-frozen`.
-- CHƯA có `manifest.json` của lần chạy xác nhận (file đã gửi là của lần regress: config_version 1.0-draft, 3 seed). Cần `v4/experiments/v4_1/confirmatory/manifest.json` để ghi lại `config_sha256`, `records_sha256`, môi trường.
+## Nguồn gốc
+- Manifest xác nhận đã đối chiếu: config_sha256 = hash đóng băng, 75 seed, trần, records_sha256, môi trường khớp. 14 file đóng băng nguyên vẹn.
+- Lần chạy xác nhận đã chạy lại 1 lần (xóa nhầm thư mục kết quả); xem `reports/AMENDMENTS.md` A-1. Đã đối chiếu: `decision.json` và `paired_stats.csv` của lần 2 trùng từng byte với lần 1.
 
 ## Đóng băng V4.1 (2026-11-19)
 Config: `version: 1.0-frozen`, n = 75 (`ss:20261116:75`), trần cached_vanilla 3000 generation / 12000 proposal, D1 100 generation, mục tiêu 76 unique mới, tfrecord `nasbench_only108` sha256 `4c39c393...5f4fd1`.

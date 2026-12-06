@@ -1,0 +1,6 @@
+{
+ "seed": 271164688,
+ "status": "error",
+ "error": "AttributeError(\"module 'selfmade.nb101' has no attribute 'set_seed'\")",
+ "traceback": "Traceback (most recent call last):\n  File \"v4/src/v4_2/runner.py\", line 115, in execute\n    cell, evals_rows, prop_rows = run_seed(seed, space, cev, key_fn, bench, cfg, caps)\n  File \"v4/src/v4_2/runner.py\", line 62, in run_seed\n    common = R.build_common(seed, space, cev)\n  File \"E:\\coding\\uit_bs\\nuro_evo\\nb-new\\addons\\exp_runner.py\", line 163, in build_common\n    nb101.set_seed(seed)\nAttributeError: module 'selfmade.nb101' has no attribute 'set_seed'\n"
+}

@@ -1,0 +1,77 @@
+# V4.2 – Noise-aware finalist selection (draft; se được đóng băng cùng 06_v4_2_preregistration.md).
+experiment_id: v4_2
+version: "1.0-draft"          # đổi thành "1.0-frozen" khi đóng băng (runner từ chối chạy confirmatory nếu chưa frozen)
+
+benchmark:
+  library: nasbench
+  tfrecord: nasbench_only108.tfrecord
+  tfrecord_sha256: 4c39c3936e36a85269881d659e44e61a245babcb72cb374eacacf75d0e5f4fd1
+  query_epochs: 108
+  unit_of_budget: one_training_repetition      # 1 call = 1 repetition = 1 validation value
+  repetitions_per_architecture: 3
+
+search_space:                         # như V4.1/V3
+  layer_limit: 7
+  edge_limit: 9
+  operations: [conv1x1-bn-relu, conv3x3-bn-relu, maxpool3x3]
+
+ga:                                   # như V4.1/V3
+  population_size: 5
+  elite_size: 1
+  tournament_size: 3
+  survivors: 1
+  mutation_rate: 0.05
+  selector: tournament
+  total_generations: 20
+  warmup_generations: 1
+
+branches:                             # phương pháp tìm kiếm cố định = D1 (V4.1), không đổi
+  - id: d1
+    k: 1
+    m: 6
+
+selection:
+  finalists: 4
+  search_calls_a_and_b: 68            # 17 generation x 4
+  search_calls_c: 76                  # 19 generation x 4 (= ngân sách V3)
+  verification_calls: 8               # 4 finalist x 2 repetition chưa quan sát
+  variants: [distinct, requery]       # B_distinct (repetition chưa quan sát, không hoàn lại) và B_requery (bốc có hoàn lại)
+  unused_verification_calls: forfeited
+  key_template: "{seed}"              # khóa của các lựa chọn tất định (không dùng RNG của GA)
+
+seeds:
+  dev:
+    spec: "ss:20261125:15"            # ~20% cỡ mẫu xác nhận; chỉ để phát triển, không dùng cho kết luận
+    values: [
+             271164688, 621370680, 3728682569, 3989747135, 3919605209, 3669152931,
+             2719090580, 3811939972, 223904737, 2087670686, 3446738215, 3991898078,
+             1524875034, 3412328114, 2139886570]
+  confirmatory:
+    spec: "ss:20261126:75"
+    n: 75
+    values: [
+             2328984008, 2206922892, 1869797880, 2525140729, 522683326, 21501342,
+             2509752045, 2134681287, 1063538621, 479529203, 983432247, 3857714827,
+             3610043125, 539274258, 2946070275, 1120818741, 3900346211, 2786445267,
+             294447046, 2443513310, 3127470064, 3794277822, 4258629615, 1282095504,
+             1218513528, 109958571, 752288189, 2056715757, 2648841787, 2985377799,
+             2761211086, 1480644795, 407041115, 839217027, 210212237, 911201332,
+             4283242196, 1873636091, 3551408724, 4102414206, 3785399929, 2101803936,
+             1074850106, 3814604325, 1223842859, 1497863665, 1575537394, 2510803804,
+             3414599071, 1531133701, 3662620293, 3440280949, 1264197059, 2851217892,
+             3433818129, 580985690, 327571551, 2897414421, 2676669536, 2761422828,
+             274749625, 183056031, 3366861428, 3246824829, 4183917176, 1310406685,
+             1674680411, 1679600231, 90260984, 3032410984, 3946596166, 1554479964,
+             2045943083, 906172773, 2842448582]
+
+statistics:
+  primary_endpoint: true_mean_validation_of_selected_architecture    # 3-repetition mean (post-hoc, outcomes.py)
+  family: [B_distinct_minus_C, B_requery_minus_C]
+  correction: holm
+  alpha: 0.05
+  practical_margin: 0.0005
+  ci: {method: paired_bootstrap, level: 0.95, n_boot: 20000, rng_seed: 0}
+  tests: {primary: wilcoxon_signed_rank_two_sided}
+  test_accuracy_use: report_only       # nunca dùng để chọn, quyết định hay dừng
+
+out_dir: v4_runs/v4_2                  # ngoài thư mục v4/ để cập nhật code không xóa kết quả
