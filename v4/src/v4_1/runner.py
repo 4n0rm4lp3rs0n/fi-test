@@ -34,7 +34,7 @@ for _p in (str(ROOT), str(ROOT / "v4" / "src")):
 
 import numpy as np                                                       # noqa: E402
 
-from selfmade import nb101                                               # noqa: E402
+from selfmade import nb101, nbcore                                       # noqa: E402
 from addons import exp_runner as R                                       # noqa: E402
 from addons import guided_v2 as gv                                       # noqa: E402
 from addons import v3_ops                                                # noqa: E402
@@ -120,7 +120,7 @@ def run_branch(arm, seed, common, space, cev, key_fn, cfg, caps):
     rec = ProposalRecorder(key_fn, k=k)
     max_gens = {"original_vanilla": caps["c2_calls"] // (R.POP_SIZE - R.POP_KW["elite_size"]),
                 "cached_vanilla": caps["cached_max_generations"], "d1": caps["d1_max_generations"]}[arm]
-    nb101.set_seed(R.branch_seed(seed))                    # identical to V3 run_cell*: reset right before the loop
+    nbcore.set_seed(R.branch_seed(seed))                    # identical to V3 run_cell*: reset right before the loop
     evals0, t0 = cev.n, time.perf_counter()
     gen_rows, reason, g = [], "running", 0
     with gv.count_validity() as vc, R.quiet():

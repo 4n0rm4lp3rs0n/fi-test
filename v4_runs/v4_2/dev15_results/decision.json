@@ -1,0 +1,33 @@
+{
+ "stage": "dev",
+ "config_version": "1.0-draft",
+ "confirmatory": false,
+ "n_seeds": 15,
+ "integrity_problems": [],
+ "margin": 0.0005,
+ "alpha": 0.05,
+ "decisions": {
+  "B_distinct - C": {
+   "decision": "inconclusive",
+   "mean_diff": 0.0006054109997219558,
+   "ci": [
+    -0.0005119310484992108,
+    0.0016248135765393836
+   ],
+   "p_holm": 0.6015625,
+   "n": 15,
+   "detectable_nonzero": false
+  },
+  "B_requery - C": {
+   "decision": "inconclusive",
+   "mean_diff": -0.000385060575273292,
+   "ci": [
+    -0.0016225920783148773,
+    0.0006902668873469036
+   ],
+   "p_holm": 0.6875,
+   "n": 15,
+   "detectable_nonzero": false
+  }
+ }
+}

@@ -108,7 +108,7 @@ def run_cell_v3(arm, seed, common, space, cev):
     guide_time = 0.0
     sv_cache = v3_ops.SurrogateCache(space)
     pop.evaluator = counter
-    nb101.set_seed(R.branch_seed(seed))
+    nbcore.set_seed(R.branch_seed(seed))
     evals0, t0 = cev.n, time.perf_counter()
     gen_extra = []
     with gv.count_validity() as vc, R.quiet():

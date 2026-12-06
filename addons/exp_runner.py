@@ -160,7 +160,7 @@ def branch_seed(seed):
 
 
 def build_common(seed, space, evaluator):
-    nb101.set_seed(seed)
+    nbcore.set_seed(seed)
     pop = nbcore.Population(POP_SIZE, space, evaluator, logger=NullLogger(), **POP_KW)
     with quiet():
         pop.initialize()
@@ -181,7 +181,7 @@ def run_cell(arm: Arm, seed: int, common, space, cev: CountingEvaluator):
     pop = common.copy()
     n_branch = TOTAL_GENS - WARMUP
     d_ref = gv.pop_diversity(pop.members)
-    nb101.set_seed(branch_seed(seed))
+    nbcore.set_seed(branch_seed(seed))
     evals0, t0 = cev.n, time.perf_counter()
     gen_extra, guide_time = [], 0.0
     rf = fi = None

@@ -39,7 +39,7 @@ def _load_v41():
 
 
 r41 = _load_v41()
-from selfmade import nb101                                               # noqa: E402
+from selfmade import nb101, nbcore                                       # noqa: E402
 from addons import exp_runner as R                                       # noqa: E402
 from common import selection as S                                        # noqa: E402
 from common.canon import make_key_fn                                     # noqa: E402
