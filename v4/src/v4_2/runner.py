@@ -50,11 +50,39 @@ import verify                                                            # noqa:
 
 EXPERIMENT_ID = "v4_2"
 
+# The frozen V4.1 runner calls nb101.set_seed, while the current V3 code keeps
+# the same implementation in nbcore. Expose a runtime-only compatibility alias
+# for this runner process without changing the frozen runner or V3 source files.
+if not hasattr(nb101, "set_seed") and hasattr(nbcore, "set_seed"):
+    nb101.set_seed = nbcore.set_seed
+
 
 def d1_caps(cfg):
     sel = cfg["selection"]
     return {"target": sel["search_calls_c"], "d1_max_generations": 100, "cached_max_generations": 1,
             "cached_proposal_limit": 1, "c2_calls": sel["search_calls_c"]}
+
+
+def clear_stale_errors(out, seeds):
+    """Remove an old error marker only when the corresponding success cell exists."""
+    for seed in seeds:
+        stem = cell_name("seed", seed)
+        success_path = os.path.join(out, "cells", stem + ".json")
+        error_path = os.path.join(out, "cells", stem + ".error.json")
+        if os.path.exists(success_path) and os.path.exists(error_path):
+            os.remove(error_path)
+
+
+def incomplete_seeds(out, seeds):
+    """Return requested seeds with an error marker or without a success cell."""
+    failed = []
+    for seed in seeds:
+        stem = cell_name("seed", seed)
+        success_path = os.path.join(out, "cells", stem + ".json")
+        error_path = os.path.join(out, "cells", stem + ".error.json")
+        if os.path.exists(error_path) or not os.path.exists(success_path):
+            failed.append(seed)
+    return failed
 
 
 def run_seed(seed, space, cev, key_fn, bench, cfg, caps):
@@ -103,6 +131,9 @@ def execute(cfg, sha, seeds, stage, out, records, hash_records, force=False):
             sys.exit("manifest mismatch with existing results (config/seeds/stage); use a fresh --out or --force")
     write_json_atomic(mpath, manifest, overwrite=True)
 
+    # A successful cell supersedes a stale error artifact from an earlier attempt.
+    clear_stale_errors(out, seeds)
+
     cev = R.CountingEvaluator(nb101.NASBench101Evaluator(records, space))
     key_fn = make_key_fn(space)
     bench = verify.BenchmarkRepeats(cev.inner.nasbench)
@@ -117,6 +148,9 @@ def execute(cfg, sha, seeds, stage, out, records, hash_records, force=False):
             write_jsonl_atomic(stem + ".evals.jsonl", evals_rows, overwrite=True)
             write_jsonl_atomic(stem + ".props.jsonl", prop_rows, overwrite=True)
             write_json_atomic(os.path.join(out, "cells", cell_name("seed", seed) + ".json"), cell)
+            error_path = os.path.join(out, "cells", cell_name("seed", seed) + ".error.json")
+            if os.path.exists(error_path):
+                os.remove(error_path)
             s = cell["selections"]
             print("[%d/%d] seed=%d search calls=%d | B_distinct picks a different architecture than C: %s | verification calls used distinct/requery: %d/%d | %.1fs %s" % (
                 n, len(todo), seed, cell["search"]["calls_total"], s["B_distinct"]["chosen"] != s["C"]["chosen"],
@@ -131,6 +165,12 @@ def execute(cfg, sha, seeds, stage, out, records, hash_records, force=False):
             write_json_atomic(os.path.join(out, "cells", cell_name("seed", seed) + ".error.json"),
                               {"seed": seed, "status": "error", "error": repr(e), "traceback": traceback.format_exc()}, overwrite=True)
             print("[%d/%d] seed=%d ERROR %r" % (n, len(todo), seed, e), flush=True)
+    failed = incomplete_seeds(out, seeds)
+    if failed:
+        print("RUN INCOMPLETE: %d/%d seed(s) failed or missing: %s" %
+              (len(failed), len(seeds), failed[:10]), flush=True)
+        return 1
+    print("RUN COMPLETE: %d/%d seed(s) succeeded" % (len(seeds), len(seeds)), flush=True)
     return 0
 
 

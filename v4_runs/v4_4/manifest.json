@@ -1,0 +1,25 @@
+{
+  "config_sha256": "851a0afcde89a3bde8de5094d2e6a7609cfb4728808855f9cb310ee3d5e537f9",
+  "experiment_id": "v4_4",
+  "feature_code_sha256": "e61871d523c939723c1d27f3208ce93e5173db62754b21c23d57c23918321179",
+  "features_sha256": "59e55f591fedf9fab5d389d068745e6925ec0b0d8461f6a8313b8d1432d06968",
+  "labels_include_test": false,
+  "n_architectures": 423624,
+  "n_raw_features": 26,
+  "n_structural_features": 19,
+  "n_unique_hashes": 423624,
+  "python": "3.7.9",
+  "records_sha256": "4c39c3936e36a85269881d659e44e61a245babcb72cb374eacacf75d0e5f4fd1",
+  "split_counts": {
+    "0": 42514,
+    "1": 42451,
+    "2": 42319,
+    "3": 42305,
+    "4": 42163,
+    "5": 42430,
+    "6": 42305,
+    "7": 42521,
+    "8": 42342,
+    "9": 42274
+  }
+}

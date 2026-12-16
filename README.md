@@ -5,7 +5,9 @@ record path:
 
 put all records in a folder and name it datas
 
-create venv: python -m venv venv37
+Ensure that you have python version 3.7 (NASBENCH101's environment)
+
+create venv: py -3.7 -m venv venv37
 
 then in cmd: venv37/Scripts/activate.bat
 

@@ -1,0 +1,70 @@
+{
+ "hash": "d017c27f94bb7c87",
+ "members": [
+  {
+   "code": "1-10-100-0011-00001-001101",
+   "ops": [
+    "input",
+    "conv1x1-bn-relu",
+    "conv1x1-bn-relu",
+    "conv3x3-bn-relu",
+    "maxpool3x3",
+    "maxpool3x3",
+    "output"
+   ],
+   "val": 0.9083533883094788
+  },
+  {
+   "code": "1-10-001-0100-11000-001101",
+   "ops": [
+    "input",
+    "conv1x1-bn-relu",
+    "maxpool3x3",
+    "conv1x1-bn-relu",
+    "conv1x1-bn-relu",
+    "maxpool3x3",
+    "output"
+   ],
+   "val": 0.8832131624221802
+  },
+  {
+   "code": "1-10-100-0011-00001-101000",
+   "ops": [
+    "input",
+    "conv1x1-bn-relu",
+    "conv1x1-bn-relu",
+    "conv3x3-bn-relu",
+    "maxpool3x3",
+    "conv1x1-bn-relu",
+    "output"
+   ],
+   "val": 0.8405448794364929
+  },
+  {
+   "code": "1-10-001-0100-00001-001101",
+   "ops": [
+    "input",
+    "conv1x1-bn-relu",
+    "conv1x1-bn-relu",
+    "conv3x3-bn-relu",
+    "maxpool3x3",
+    "maxpool3x3",
+    "output"
+   ],
+   "val": 0.897536039352417
+  },
+  {
+   "code": "1-10-100-0011-11000-101000",
+   "ops": [
+    "input",
+    "conv1x1-bn-relu",
+    "maxpool3x3",
+    "conv1x1-bn-relu",
+    "conv1x1-bn-relu",
+    "conv1x1-bn-relu",
+    "output"
+   ],
+   "val": 0.8827123641967773
+  }
+ ]
+}

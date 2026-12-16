@@ -1,0 +1,1 @@
+﻿Synthetic smoke-test artifacts under `synthetic_test/` use generated random arrays and are excluded from all NAS-Bench V4.4 reports. Official benchmark files are written to the top-level `features.npz` and `manifest.json`, with model results under `results/`.

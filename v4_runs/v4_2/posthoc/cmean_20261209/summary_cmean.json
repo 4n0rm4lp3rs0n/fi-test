@@ -1,0 +1,20 @@
+{
+  "all_common_hashes_matched": true,
+  "c_mean_changed_architecture_fraction": 0.26666666666666666,
+  "primary_v4_2_decision_unchanged": true,
+  "seeds": 75,
+  "stage": "post-hoc exploratory",
+  "true_test_means_report_only": {
+    "B_distinct": 0.936957348982493,
+    "B_requery": 0.936741001870897,
+    "C": 0.9359726617071364,
+    "C_mean": 0.9363185501098633
+  },
+  "true_val_means": {
+    "B_distinct": 0.9436427105797662,
+    "B_requery": 0.943311071395874,
+    "C": 0.9427555163701375,
+    "C_mean": 0.9429117658403184
+  },
+  "verified_common_replays": 75
+}

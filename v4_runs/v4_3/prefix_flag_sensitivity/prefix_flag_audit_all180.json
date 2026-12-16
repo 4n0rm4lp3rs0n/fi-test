@@ -1,0 +1,23 @@
+{
+  "all_canonical_mean": 0.9427320658056825,
+  "all_raw_mean": 0.9430707600381639,
+  "flag_definition": "v4/src/v4_1/runner.py compares generation-20 best-so-far to best-so-far in the first 68 event calls. The V4.3 cell stores the flag from the longer branch but outcome selection uses the 68-event prefix. The V4.3 persisted raw eval logs are truncated to 68 calls, so post-prefix events/history are not independently stored per seed.",
+  "flagged_canonical_mean": 0.9431861713528633,
+  "flagged_mean_paired_contrast": 0.0010641974707444393,
+  "flagged_n": 16,
+  "flagged_raw_mean": 0.9421219738821188,
+  "flagged_wins_ties_losses": {
+    "losses": 4,
+    "ties": 2,
+    "wins": 10
+  },
+  "missing_pairs": [],
+  "n_paired_cells": 180,
+  "n_raw_cells": 180,
+  "p5_164_quality_mean": -0.0004755617157230584,
+  "p5_180_quality_mean": -0.0003386942324815031,
+  "unflagged_canonical_mean": 0.9426877628254696,
+  "unflagged_mean_paired_contrast": -0.0004755617157230584,
+  "unflagged_n": 164,
+  "unflagged_raw_mean": 0.9431633245411927
+}

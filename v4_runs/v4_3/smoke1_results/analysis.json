@@ -1,0 +1,85 @@
+{
+  "arms": {
+    "canonical_mut": {
+      "efficiency": {
+        "mean": 0.0,
+        "median": 0.0,
+        "sd": NaN
+      },
+      "quality": {
+        "mean": 0.939636747042338,
+        "median": 0.939636747042338,
+        "sd": NaN
+      }
+    },
+    "raw_d1": {
+      "efficiency": {
+        "mean": 0.19362745098039216,
+        "median": 0.19362745098039216,
+        "sd": NaN
+      },
+      "quality": {
+        "mean": 0.9440437952677408,
+        "median": 0.9440437952677408,
+        "sd": NaN
+      }
+    },
+    "raw_vanilla": {
+      "efficiency": {
+        "mean": 0.45588235294117646,
+        "median": 0.45588235294117646,
+        "sd": NaN
+      },
+      "quality": {
+        "mean": 0.9441773295402527,
+        "median": 0.9441773295402527,
+        "sd": NaN
+      }
+    }
+  },
+  "decision": {
+    "both_primary_tests_holm_below_0_05": false,
+    "efficiency_improved": false,
+    "quality_noninferiority_margin": -0.0005,
+    "quality_noninferiority_pass": false,
+    "supported_bundle_hypothesis": false
+  },
+  "mde80": {
+    "efficiency": null,
+    "quality": null
+  },
+  "n": 1,
+  "primary": {
+    "efficiency": {
+      "ci95": [
+        -0.19362745098039216,
+        -0.19362745098039216
+      ],
+      "contrast": "canonical_mut - raw_d1",
+      "holm_p": 1.0,
+      "losses": 1,
+      "mean": -0.19362745098039216,
+      "ties": 0,
+      "wilcoxon_effective_n": 1,
+      "wilcoxon_p": 1.0,
+      "wins": 0
+    },
+    "quality": {
+      "ci95": [
+        -0.004407048225402832,
+        -0.004407048225402832
+      ],
+      "contrast": "canonical_mut - raw_d1",
+      "holm_p": 1.0,
+      "losses": 1,
+      "mean": -0.004407048225402832,
+      "ties": 0,
+      "wilcoxon_effective_n": 1,
+      "wilcoxon_p": 1.0,
+      "wins": 0
+    }
+  },
+  "seeds": [
+    1429638897
+  ]
+}

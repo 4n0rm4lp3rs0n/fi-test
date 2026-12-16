@@ -1,0 +1,1 @@
+﻿Excluded before analysis: run interrupted after screen accounting defect was found. A selected canonical architecture was not reserved in the per-seed count map between child slots in one generation. No result from this directory is confirmatory or used in the analysis.

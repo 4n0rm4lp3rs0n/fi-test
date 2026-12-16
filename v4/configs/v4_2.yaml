@@ -1,6 +1,6 @@
 # V4.2 – Noise-aware finalist selection (draft; se được đóng băng cùng 06_v4_2_preregistration.md).
 experiment_id: v4_2
-version: "1.0-draft"          # đổi thành "1.0-frozen" khi đóng băng (runner từ chối chạy confirmatory nếu chưa frozen)
+version: "1.0-frozen"         # frozen sau khi dev-stage trên máy người dùng khớp số tham chiếu
 
 benchmark:
   library: nasbench

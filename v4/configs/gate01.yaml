@@ -1,0 +1,103 @@
+experiment_id: gate01_safi_d1
+version: locked-fnh-v1
+out_dir: v4_runs/gate01
+call_cap: 68
+benchmarks:
+  nb101_records: datas/nasbench_full.tfrecord
+  nb201_records: datas/NAS-Bench-201-v1_1-096897.pth
+nb201_min_available_ram_gib: 12
+seeds:
+  base_seed: 20261215
+  confirmatory_count: 180
+pool:
+  population_size: 5
+  tournament_size: 3
+  mutation_rate: 0.05
+  d1_k: 1
+  d1_m: 6
+  initial_common_calls: 9
+fit:
+  train_buckets: [0, 1, 2, 3, 4, 5, 6, 7]
+  fit_sample_fraction: 0.25
+  fit_sample_salt: gate01_fit_v2|
+  tune_buckets: [8]
+  holdout_buckets: [9]
+  elite_quantile: 0.90
+  oof_folds: 5
+  cutoff_quantile: 0.30
+  random_seed: 0
+  rf:
+    n_estimators: 200
+    max_depth: 12
+    min_samples_leaf: 5
+metrics:
+  primary_cohort: N_union_H
+  cohorts: [N_union_H, H_only, ALL]
+  min_eligible_pools: 100
+  bootstrap_resamples: 2000
+  bootstrap_seed: 0
+  gate0_reference:
+    recoverable_go: 0.15
+    recoverable_no_go_below: 0.10
+    spearman_go: 0.30
+    spearman_no_go_below: 0.15
+    elite_finalist_false_veto_go_max: 0.02
+    elite_finalist_false_veto_no_go_above: 0.02
+# Each task remains independent. These paths are the agreed output contract
+# for the preparation and D1-pool helper scripts.
+tasks:
+  - id: nb101_cifar10_4
+    benchmark: nasbench101
+    dataset: cifar10
+    budget: 4
+    features: v4_runs/gate01/nb101_cifar10_4/features.npz
+    pools: v4_runs/gate01/nb101_cifar10_4/pools.jsonl
+    call_cap: 68
+  - id: nb101_cifar10_12
+    benchmark: nasbench101
+    dataset: cifar10
+    budget: 12
+    features: v4_runs/gate01/nb101_cifar10_12/features.npz
+    pools: v4_runs/gate01/nb101_cifar10_12/pools.jsonl
+  - id: nb101_cifar10_36
+    benchmark: nasbench101
+    dataset: cifar10
+    budget: 36
+    features: v4_runs/gate01/nb101_cifar10_36/features.npz
+    pools: v4_runs/gate01/nb101_cifar10_36/pools.jsonl
+  - id: nb101_cifar10_108
+    benchmark: nasbench101
+    dataset: cifar10
+    budget: 108
+    features: v4_runs/gate01/nb101_cifar10_108/features.npz
+    pools: v4_runs/gate01/nb101_cifar10_108/pools.jsonl
+  - id: nb201_cifar10_valid_12
+    benchmark: nasbench201
+    dataset: cifar10-valid
+    budget: 12
+    features: v4_runs/gate01/nb201_cifar10_valid_12/features.npz
+    pools: v4_runs/gate01/nb201_cifar10_valid_12/pools.jsonl
+  - id: nb201_cifar100_12
+    benchmark: nasbench201
+    dataset: cifar100
+    budget: 12
+    features: v4_runs/gate01/nb201_cifar100_12/features.npz
+    pools: v4_runs/gate01/nb201_cifar100_12/pools.jsonl
+  - id: nb201_imagenet16_120_12
+    benchmark: nasbench201
+    dataset: ImageNet16-120
+    budget: 12
+    features: v4_runs/gate01/nb201_imagenet16_120_12/features.npz
+    pools: v4_runs/gate01/nb201_imagenet16_120_12/pools.jsonl
+  - id: nb201_cifar100_200
+    benchmark: nasbench201
+    dataset: cifar100
+    budget: 200
+    features: v4_runs/gate01/nb201_cifar100_200/features.npz
+    pools: v4_runs/gate01/nb201_cifar100_200/pools.jsonl
+  - id: nb201_imagenet16_120_200
+    benchmark: nasbench201
+    dataset: ImageNet16-120
+    budget: 200
+    features: v4_runs/gate01/nb201_imagenet16_120_200/features.npz
+    pools: v4_runs/gate01/nb201_imagenet16_120_200/pools.jsonl

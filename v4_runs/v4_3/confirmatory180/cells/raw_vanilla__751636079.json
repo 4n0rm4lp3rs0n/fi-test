@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "seed": 751636079,
+ "common_hash": "08777561b1cce1ff",
+ "selection": {
+  "chosen": "d32d0b26d534203b48d866facd98cc3e",
+  "calls_used": 8,
+  "ambiguous_matches": 0,
+  "chosen_rank0": 1,
+  "chosen_est0": 0.9394176428516706,
+  "chosen_final_estimate": 0.9394290781021118,
+  "rank_changes": 3,
+  "finalists": [
+   {
+    "hash": "d32d0b26d534203b48d866facd98cc3e",
+    "rank0": 1,
+    "est0": 0.9394176428516706,
+    "known_before": [],
+    "revealed": [
+     2,
+     1
+    ],
+    "final_estimate": 0.9394290781021118,
+    "rank_after": 1
+   },
+   {
+    "hash": "6ed519887232b15a95c625ad0b2c1bb1",
+    "rank0": 2,
+    "est0": 0.9390023946762085,
+    "known_before": [],
+    "revealed": [
+     0,
+     0
+    ],
+    "final_estimate": 0.9377336899439493,
+    "rank_after": 3
+   },
+   {
+    "hash": "b49ac8c578b4561d79ac7087988f1c61",
+    "rank0": 3,
+    "est0": 0.9367387771606446,
+    "known_before": [],
+    "revealed": [
+     1,
+     0
+    ],
+    "final_estimate": 0.9365234325329462,
+    "rank_after": 4
+   },
+   {
+    "hash": "3f74b4fd47695d6361cf62ca37425b1d",
+    "rank0": 4,
+    "est0": 0.9366987347602844,
+    "known_before": [],
+    "revealed": [
+     1,
+     1
+    ],
+    "final_estimate": 0.9383680621782938,
+    "rank_after": 2
+   }
+  ]
+ },
+ "outcome": {
+  "selected_hash": "d32d0b26d534203b48d866facd98cc3e",
+  "true_validation": 0.9391693274180094
+ },
+ "search_calls": 68,
+ "unique_new": 8,
+ "proposal_count": 68,
+ "integrity_flags": []
+}

@@ -1,0 +1,12 @@
+# V4.2 frozen package (SHA-256). Freeze date: 2026-12-08.
+# Verify these files before confirmatory execution; changes require a new amendment/version.
+fa676d5ae8aca9ced5f1bdb46893093b1e2bf05447edd9aeec9446401c0856ae  configs/v4_2.yaml
+cc77dad1001d60d024757ab808b132e56c7b5078689aea46809629e4b8ffbc54  reports/05_v4_2_design.md
+5c3f5b739923f4539aa979222cf75103748deccae26ab7b04d52c4a6845e0421  reports/06_v4_2_preregistration.md
+6c4b0da4066af9b4035d6eb7001f83daa2ec50bbfd6d78d244f4e2cfb5d9b9b7  src/common/selection.py
+ab7fd853214b774dc889a612ed82ba217d39de7ce41db6652f408986b4bdeafd  src/v4_2/analyze.py
+548ee6ddb00cb3ca05b08c744ab5ad88d9c992e7c0f6d4711907e98d1d68f76a  src/v4_2/outcomes.py
+00e1b71a186e83fde1b6d59b7ed451da8ac610002811d8389ebd7947e19dd5c6  src/v4_2/runner.py
+74e673f33c4160c58d98e5ebf8e0f3b2eb570f75e4394de33f6648e45ff0ae95  src/v4_2/verify.py
+4d2ed1a490604d43ec7c682934368f1f0c0b497afa43b20f16cee2b526f4f8ef  tests/test_selection.py
+07fb39a7e3849cbdb94db728659e489d751702ef4e87446c05c5db7c3815457b  tests/test_v42.py

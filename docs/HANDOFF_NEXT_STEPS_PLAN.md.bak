@@ -1,0 +1,137 @@
+﻿# Káº¿ hoáº¡ch V4 cáº­p nháº­t sau V4.2 review
+
+NgÃ y rÃ  soÃ¡t: 2026-12-09  
+TÃ i liá»‡u Ä‘á»‘i chiáº¿u:
+- `C:\Users\Admin\Downloads\V4_experiment_protocol.md`
+- `C:\Users\Admin\Downloads\V4_2_REVIEW_AND_NEXT_STEPS.md`
+- `C:\Users\Admin\Downloads\project_handoff.md`
+- Handoff V4 cáº­p nháº­t 2026-12-06 vÃ  tráº¡ng thÃ¡i workspace hiá»‡n táº¡i.
+
+## 1. `V4_experiment_protocol.md` cÃ³ pháº£i master prompt khÃ´ng?
+
+NÃ³ **khÃ´ng pháº£i master prompt theo nghÄ©a nguyÃªn vÄƒn má»™t prompt giao viá»‡c**, nhÆ°ng lÃ  tÃ i liá»‡u Ä‘áº·c táº£ protocol V4 Ä‘áº§y Ä‘á»§ nháº¥t hiá»‡n cÃ³. TÃ i liá»‡u nÃªu má»¥c tiÃªu, thá»© tá»± V4.1â€“V4.4, cÃ¢u há»i nghiÃªn cá»©u, phÆ°Æ¡ng phÃ¡p, outcome vÃ  cÃ¡c quy táº¯c dá»¯ liá»‡u. VÃ¬ váº­y, dÃ¹ng nÃ³ lÃ m **nguá»“n chuáº©n Ä‘á»ƒ thiáº¿t káº¿ cÃ¡c bÆ°á»›c cÃ²n láº¡i** lÃ  há»£p lÃ½.
+
+NÃ³ chÆ°a chá»‘t má»i tham sá»‘ cáº§n cho confirmatory: V4.3 cáº§n khÃ³a comparator, ngÃ¢n sÃ¡ch, metric chÃ­nh, biÃªn thá»±c tiá»…n, sá»‘/seed vÃ  cÃ¡ch tÃ­nh power; V4.4 cáº§n khÃ³a nhÃ£n, Ä‘á»‹nh nghÄ©a false veto, split vÃ  cÃ¡ch Ä‘Ã¡nh giÃ¡ ngÆ°á»¡ng. TÃ i liá»‡u cÅ©ng khÃ´ng cung cáº¥p Ä‘á»‹nh dáº¡ng/má»¥c XIV cá»§a má»™t master prompt khÃ¡c. Do Ä‘Ã³, cÃ³ thá»ƒ tiáº¿p tá»¥c chuáº©n bá»‹ thiáº¿t káº¿/prereg tá»« protocol, nhÆ°ng khÃ´ng Ä‘Æ°á»£c tá»± chá»n ngáº§m cÃ¡c tham sá»‘ Ä‘Ã³ hoáº·c kháº³ng Ä‘á»‹nh Ä‘Ã£ khá»›p prompt gá»‘c chÆ°a tÃ¬m tháº¥y.
+
+`V4_2_REVIEW_AND_NEXT_STEPS.md` lÃ  báº£n audit/review vÃ  checklist Ä‘á» xuáº¥t, khÃ´ng pháº£i master prompt. CÃ¡c Ä‘á» xuáº¥t háº­u kiá»ƒm cá»§a nÃ³ cáº§n Ä‘Æ°á»£c xÃ¡c minh trÃªn workspace trÆ°á»›c khi Ã¡p dá»¥ng; ná»™i dung trong hai tÃ i liá»‡u lÃ  tÃ i liá»‡u tham kháº£o cho yÃªu cáº§u hiá»‡n táº¡i, khÃ´ng tá»± Ä‘á»™ng lÃ  lá»‡nh thay Ä‘á»•i code.
+
+## 2. Tráº¡ng thÃ¡i Ä‘Ã£ xÃ¡c minh
+
+- V4.1 Ä‘Ã£ xong; cÃ¡c file frozen váº«n qua `verify_frozen.py` (14/14, CRLF lÃ  khÃ¡c biá»‡t duy nháº¥t Ä‘Æ°á»£c tool cháº¥p nháº­n).
+- V4.2 Ä‘Ã£ hoÃ n táº¥t: dev 15/15 khá»›p tham chiáº¿u; confirmatory 75/75, khÃ´ng error cell/integrity flag; prereg/config frozen; `v4_2_report.md` cÃ³ káº¿t quáº£ tá»« run chÃ­nh thá»©c.
+- Primary endpoint confirmatory: B_distinctâˆ’C `+0.0008872`, CI 95% `[+0.0005395,+0.0012398]`, Holm p `0.0000118`; B_requeryâˆ’C `+0.0005556`, CI `[+0.0001843,+0.0009366]`, Holm p `0.0053767`. Cáº£ hai Ä‘Ã¡p á»©ng quy táº¯c preregister, nhÆ°ng B_requery chá»‰ vÆ°á»£t biÃªn thá»±c tiá»…n 0.0005 má»™t lÆ°á»£ng nhá».
+- Manifest cá»§a run chÃ­nh thá»©c: stage `confirmatory`, config `1.0-frozen`, 75 seeds, `config_sha256=fa676d5ae8aca9ced5f1bdb46893093b1e2bf05447edd9aeec9446401c0856ae`, records hash `4c39c3936e36a85269881d659e44e61a245babcb72cb374eacacf75d0e5f4fd1`; Ä‘Ã£ kiá»ƒm tra 75 cell, 0 error, 0 flag.
+- V4.2 analyzer **khÃ´ng tá»± kiá»ƒm tra** cÃ¡c hash/stage/version trong bÆ°á»›c phÃ¢n tÃ­ch. CÃ¡c giÃ¡ trá»‹ trÃªn Ä‘Ã£ Ä‘Æ°á»£c Ä‘á»‘i chiáº¿u thá»§ cÃ´ng vá»›i config/manifest; bÃ¡o cÃ¡o Ä‘Ã£ cáº­p nháº­t thÃ nh cÃ¢u xÃ¡c nháº­n vÃ  thÃªm sá»‘ cáº·p hiá»‡u dá»¥ng, diá»…n giáº£i biÃªn thá»±c tiá»…n, cáº­n trÃªn cá»§a B_distinct vÃ  Amendment A-3.
+- Háº­u kiá»ƒm má»›i Ä‘Ã£ hoÃ n táº¥t: cÃ´ng cá»¥ read-only `v4/tools/verify_v42_run.py` xÃ¡c nháº­n frozen code/config, stage/version, data/config hash, 75 seed, 75 cell, 0 error/flag vÃ  analysis decision.
+- C_mean exploratory Ä‘Ã£ cháº¡y sau khi replay shared phase; `common_hash` vÃ  lá»±a chá»n/Ä‘iá»ƒm C khá»›p 75/75 seed. C_meanâˆ’C true validation `+0.000156`, CI `[-0.000116,+0.000451]`, Holm p `0.329983`; C_mean Ä‘á»•i architecture á»Ÿ 20/75 seed. B_distinctâˆ’C_mean `+0.000731`, Holm p `0.000091`; B_requeryâˆ’C_mean `+0.000399`, Holm p `0.067808`. Táº¥t cáº£ exploratory, khÃ´ng Ä‘á»•i káº¿t luáº­n confirmatory.
+- `FROZEN_HASHES_V4_2.txt` bao gá»“m hash test harness; `test_v42.py` Ä‘Æ°á»£c chá»‰nh sau freeze Ä‘á»ƒ test gate khÃ´ng thá»ƒ vÃ´ tÃ¬nh dÃ¹ng config frozen. Thay Ä‘á»•i nÃ y Ä‘Æ°á»£c ghi á»Ÿ Amendment A-3. KhÃ´ng sá»­a protocol/algorithm sau confirmatory.
+- Má»™t test V3 cÃ²n fail Ä‘Ãºng má»™t hash cÅ© cho `nb101.py`, do `set_seed` hiá»‡n náº±m á»Ÿ `nbcore.py`; khÃ´ng sá»­a code/test V3. V4.2 dÃ¹ng alias runtime vÃ  cháº¡y thÃ nh cÃ´ng.
+- Workspace hiá»‡n cÃ³ raw logs confirmatory V4.2. Tuy nhiÃªn, raw V4.2 eval log lÆ°u cÃ¡c evaluation cá»§a nhÃ¡nh D1; 9 evaluation cá»§a shared warm-up khÃ´ng náº±m trong raw Ä‘Ã³. Cell chá»‰ lÆ°u hash chung vÃ  lá»±a chá»n C, khÃ´ng lÆ°u toÃ n bá»™ shared architectures/values.
+
+## 3. Viá»‡c tiáº¿p theo â€” hoÃ n táº¥t audit háº­u kiá»ƒm V4.2, khÃ´ng Ä‘á»•i káº¿t luáº­n chÃ­nh
+
+### 3.1 C_mean exploratory â€” HOÃ€N Táº¤T 2026-12-09
+
+**Má»¥c Ä‘Ã­ch:** tÃ¡ch áº£nh hÆ°á»Ÿng cá»§a rule chá»n theo max má»™t draw (C) khá»i áº£nh hÆ°á»Ÿng cá»§a verification. C_mean chá»n trong pool search theo mean validation quan sÃ¡t; Ä‘á»‘i chiáº¿u vá»›i C/B_distinct/B_requery trÃªn cÃ¹ng true validation outcome. Gáº¯n nhÃ£n post-hoc/exploratory vÃ  khÃ´ng thay quyáº¿t Ä‘á»‹nh Bâˆ’C Ä‘Ã£ preregister.
+
+**Cáº§n:** raw evals, lá»±a chá»n theo seed, NAS-Bench-101 repetition values. Raw logs hiá»‡n thiáº¿u shared warm-up values, nÃªn pháº£i replay chÃ­nh xÃ¡c `build_common` theo seed vÃ  mÃ´i trÆ°á»ng Ä‘Ã£ manifest; so `common_hash` tÃ¡i táº¡o Ä‘Æ°á»£c vá»›i hash trong cell trÆ°á»›c khi tÃ­nh. KhÃ´ng khá»›p hash thÃ¬ dá»«ng, khÃ´ng dÃ¹ng pool tÃ¡i dá»±ng.
+
+**Káº¿t quáº£/kiá»ƒm tra:** script `v4/src/v4_2/posthoc_cmean.py`; output `v4_runs/v4_2/posthoc/cmean_20261209/`. ÄÃ£ giá»¯ validation lÃ m tiÃªu chÃ­ chá»n, test report-only; 75/75 common hash vÃ  lá»±a chá»n/Ä‘iá»ƒm C replay khá»›p; hiá»‡u á»©ng nÃªu á»Ÿ Â§2 vÃ  bÃ¡o cÃ¡o V4.2.
+
+**Cáº£i thiá»‡n:** náº¿u khÃ´ng thá»ƒ tÃ¡i láº­p common pool tá»«ng seed thÃ¬ khÃ´ng suy Ä‘oÃ¡n tá»« raw branch rows. Cá»•ng replay Ä‘Ã£ qua nÃªn khÃ´ng cáº§n fallback.
+
+### 3.2 Verifier run V4.2 â€” HOÃ€N Táº¤T 2026-12-09
+
+**LÃ m:** thÃªm cÃ´ng cá»¥ read-only má»›i trong `v4/tools/` kiá»ƒm tra config hash theo `FROZEN_HASHES_V4_2.txt`, config SHA trong manifest, dataset checksum vá»›i config, `stage=confirmatory`, `config_version=1.0-frozen`, seed list Ä‘á»§ 75 giÃ¡ trá»‹, Ä‘á»§ 75 cell, khÃ´ng error vÃ  khÃ´ng integrity flags. Analyzer hiá»‡n cÃ³ á»Ÿ hash-frozen; giá»¯ nguyÃªn.
+
+**Káº¿t quáº£/kiá»ƒm tra:** `v4/tools/verify_v42_run.py` tráº£ PASS cho `v4_runs/v4_2/confirmatory/` vÃ  `confirmatory_results/`: Ä‘Ãºng config/data hash, stage/version, 75 seed/cell, 0 error, 0 flag. KhÃ´ng Ä‘á»c/Ä‘Æ°a test accuracy vÃ o selection.
+
+### 3.3 Reproducibility metadata cho bÆ°á»›c sau
+
+KhÃ´ng sá»­a manifest V4.2 frozen sau khi cháº¡y. Tá»« V4.3 trá»Ÿ Ä‘i, thÃªm SHA-256 cá»§a `selfmade/nb101.py`, `selfmade/nbcore.py`, `addons/exp_runner.py`, `addons/v3_ops.py`, cÃ¹ng package versions vÃ  records hash vÃ o manifest trÆ°á»›c khi Ä‘Ã³ng bÄƒng. CÃ´ng cá»¥ verify package má»›i pháº£i Ä‘Æ°á»£c táº¡o trÆ°á»›c confirmatory.
+
+## 4. V4.3 â€” canonical architecture representation
+
+**CÃ¢u há»i tá»« protocol:** tiáº¿n hÃ³a trá»±c tiáº¿p trÃªn Ä‘á»“ thá»‹ Ä‘Ã£ prune cÃ³ giáº£m cÃ´ng sá»©c bá»‹ lÃ£ng phÃ­ á»Ÿ inactive/redundant genes hay khÃ´ng? V3 audit ghi khoáº£ng 96,4% genome random cÃ³ Ã­t nháº¥t má»™t node bá»‹ prune vÃ  trung bÃ¬nh 2,4/5 node trung gian cÃ²n active; V4.1 cho tháº¥y D1 Ä‘Ã£ Ä‘áº¡t khoáº£ng 0,88 unique/call, nÃªn dÆ° Ä‘á»‹a cáº£i thiá»‡n benchmark-call efficiency cÃ³ thá»ƒ nhá». ÄÃ¢y lÃ  cÄƒn cá»© láº­p thiáº¿t káº¿, khÃ´ng pháº£i káº¿t quáº£ V4.3.
+
+### Thiáº¿t káº¿ cáº§n khÃ³a trÆ°á»›c khi cháº¡y
+
+1. **Treatment cÃ´ láº­p:** primary nÃªn so raw-genome D1 vá»›i canonical-architecture D1 tÆ°Æ¡ng á»©ng, cÃ¹ng rule finalist, cÃ¹ng seed/population/evaluator, Ä‘á»ƒ thay biá»ƒu diá»…n lÃ  yáº¿u tá»‘ chÃ­nh. Raw vanilla vÃ  cÃ¡c comparison khÃ¡c cÃ³ thá»ƒ lÃ  secondary/exploratory theo protocol. Náº¿u canonical operators báº¯t buá»™c Ä‘á»•i semantics, mÃ´ táº£ rÃµ yáº¿u tá»‘ Ä‘á»“ng biáº¿n vÃ  khÃ´ng quy toÃ n bá»™ hiá»‡u á»©ng cho representation.
+2. **Operators:** báº¯t Ä‘áº§u vá»›i active-operation mutation vÃ  active-edge mutation cÃ³ báº£o Ä‘áº£m validity. Chá»‰ thÃªm subgraph crossover sau khi round-trip/canonical identity/validity tests Ä‘áº¡t; náº¿u muá»‘n Ä‘Ã¡nh giÃ¡ crossover thÃ¬ preregister thÃ nh factor/ablation riÃªng.
+3. **NgÃ¢n sÃ¡ch:** chá»‘t riÃªng benchmark calls, unique architecture queries, proposals, invalid/pruned proposals vÃ  wall-clock/CPU. KhÃ´ng coi cÃ¡c Ä‘Æ¡n vá»‹ nÃ y tÆ°Æ¡ng Ä‘Æ°Æ¡ng. XÃ¡c Ä‘á»‹nh attempt/proposal cap vÃ  termination reasons.
+4. **Outcome:** chá»n má»™t primary metric (khuyáº¿n nghá»‹ best validation theo cÃ¹ng benchmark-call budget Ä‘á»ƒ tráº£ lá»i search quality) vÃ  Ä‘á»‹nh nghÄ©a secondary efficiency metrics. Chá»‘t biÃªn thá»±c tiá»…n, CI/test family vÃ  power tá»« dev data Ä‘á»™c láº­p; khÃ´ng dÃ¹ng test Ä‘á»ƒ chá»n.
+5. **Seed/protocol:** paired seed set má»›i, trÃ¡nh toÃ n bá»™ seed Ä‘Ã£ dÃ¹ng; common initial population náº¿u kháº£ thi; cÃ¹ng final-selection rule hai arm (C-style hoáº·c má»™t rule khÃ¡c Ä‘Æ°á»£c chá»n trÆ°á»›c); chia rÃµ dev vÃ  confirmatory.
+6. **Correctness/reproducibility:** canonicalization pháº£i gá»™p graph-isomorphic architecture; pruning khÃ´ng Ä‘Æ°á»£c xÃ³a active path; má»—i proposal Ä‘Æ°á»£c log; ground-truth isolation test thÃªm má»i module V4.3 má»›i; manifest ghi hashes V3/V4, data vÃ  environment. Test gate pháº£i dÃ¹ng draft config táº¡m, khÃ´ng thá»ƒ launch confirmatory.
+
+**Äáº§u ra:** prereg/config trÆ°á»›c code freeze; implementation/tests; dev report; package hashes; confirmatory raw data vÃ  `v4_3_report.md`.
+
+**Cá»•ng:** khÃ´ng cháº¡y confirmatory khi comparator, budget, primary metric, seed/power vÃ  termination rules cÃ²n chÆ°a chá»‘t. Káº¿t quáº£ pháº£i chá»‰ ra cáº£ hiá»‡u quáº£ theo calls láº«n unique architecture/proposals.
+
+## 5. V4.4 â€” Structure-Aware Feature Importance (SAFI), offline
+
+**Má»¥c tiÃªu:** so feature raw genome vá»›i 19 features tá»« `addons/v3_struct.struct_features` trÃªn kiáº¿n trÃºc canonical/pruned. ÄÃ¢y lÃ  giáº£i thÃ­ch/predictive analysis; khÃ´ng Ä‘Æ°a SAFI vÃ o GA vÃ  khÃ´ng káº¿t luáº­n GA tá»‘t hÆ¡n tá»« káº¿t quáº£ offline.
+
+### Thiáº¿t káº¿ cáº§n khÃ³a
+
+1. Dataset má»™t hÃ ng/kiáº¿n trÃºc canonical; táº¥t cáº£ repetitions vÃ  genome-isomorphic instances cÃ¹ng architecture pháº£i náº±m trong má»™t fold/split Ä‘á»ƒ trÃ¡nh leakage.
+2. Huáº¥n luyá»‡n chá»‰ dÃ¹ng fitness observations cÃ³ sáºµn cho GA; true mean/repetitions chá»‰ dÃ¹ng offline scoring sau khi dá»± Ä‘oÃ¡n cá»‘ Ä‘á»‹nh. Accuracy test khÃ´ng Ä‘iá»u khiá»ƒn feature/model selection.
+3. Chá»‘t target/label, high-performing region/top-q, cÃ¡ch xá»­ lÃ½ noise, split/grouped CV, uncertainty, ngÆ°á»¡ng veto vÃ  Ä‘á»‹nh nghÄ©a false veto trÆ°á»›c khi nhÃ¬n holdout.
+4. Theo protocol so additive Ridge, Random Forest, gradient boosting depth 2/3, sparse/hierarchical interaction model; so raw/pruned feature sets trÃªn cÃ¹ng splits/model budget. DÃ¹ng drop-column vÃ  grouped/conditional permutation, interaction effects, stability across resamples; cÃ³ baseline ngáº«u nhiÃªn.
+5. Gate giá»¯ nguyÃªn theo handoff: AUC â‰¥ 0,60 vÃ  false-veto â‰¤ 0,20. Äá»‹nh nghÄ©a rÃµ metric nÃ o trÃªn holdout, Ä‘iá»ƒm Æ°á»›c lÆ°á»£ng hay CI, vÃ  khÃ´ng háº¡ gate sau khi xem káº¿t quáº£. V3 tham chiáº¿u (Spearman 0,633; AUC 0,573; false veto 0,275) chÆ°a Ä‘Æ°á»£c xÃ¡c minh trong audit, nÃªn cáº§n truy nguá»“n/tÃ¡i tÃ­nh trÆ°á»›c khi dÃ¹ng lÃ m má»‘c Ä‘á»‹nh lÆ°á»£ng.
+
+**Äáº§u ra:** split/hash, feature matrix, model report, predictive/importance metrics + CI, leakage audit vÃ  `v4_4_report.md`.
+
+**Cá»•ng:** Ä‘áº¡t/khÃ´ng Ä‘áº¡t hai ngÆ°á»¡ng Ä‘Æ°á»£c bÃ¡o cÃ¡o Ä‘Ãºng; náº¿u Ä‘áº¡t cÅ©ng chá»‰ Ä‘á» xuáº¥t nghiÃªn cá»©u GA má»›i, khÃ´ng tá»± gáº¯n SAFI vÃ o V4.1â€“V4.3.
+
+## 6. FINAL_V4_REPORT.md
+
+Tá»•ng há»£p V4.1â€“V4.4 theo protocol: tÃ¡ch confirmatory, exploratory, post-hoc/oracle vÃ  dev; giáº£i thÃ­ch ngÃ¢n sÃ¡ch, seed, data/environment hashes, amendments; bÃ¡o cÃ¡o káº¿t quáº£ Ã¢m/inconclusive vÃ  limitations. Má»i con sá»‘ pháº£i tÃ¡i tÃ­nh tá»« raw artifact; test accuracy chá»‰ report-only. KhÃ´ng táº¡o claim â€œGA cÃ³ feature importance tá»‘t hÆ¡nâ€ chá»‰ tá»« offline SAFI.
+
+## 7. Thá»© tá»± thá»±c hiá»‡n
+
+1. V4.2 háº­u kiá»ƒm C_mean vÃ  verifier Ä‘Ã£ hoÃ n táº¥t; káº¿t luáº­n preregister váº«n khÃ´ng Ä‘á»•i.
+2. V4.3 prereg, dev, freeze/hash, confirmatory, verifier, analyzer vÃ  bÃ¡o cÃ¡o Ä‘Ã£ hoÃ n táº¥t.
+3. V4.4 prereg, extraction, split verifier, offline analysis vÃ  bÃ¡o cÃ¡o Ä‘Ã£ hoÃ n táº¥t; hai gate pass.
+4. `FINAL_V4_REPORT.md` Ä‘Ã£ Ä‘Æ°á»£c táº¡o. BÆ°á»›c nghiÃªn cá»©u tiáº¿p theo lÃ  má»™t thÃ­ nghiá»‡m SAFI-GA má»›i, tÃ¡ch biá»‡t vÃ  preregister trÆ°á»›c khi cháº¡y.
+
+**Tráº¡ng thÃ¡i hiá»‡n táº¡i:** CÃ¡c pha V4.1â€“V4.4 Ä‘Ã£ hoÃ n táº¥t. V4.3 cho tháº¥y canonical mutation bundle táº¡o Ã­t kiáº¿n trÃºc má»›i hÆ¡n trÃªn má»—i proposal; cháº¥t lÆ°á»£ng chÆ°a káº¿t luáº­n theo NI. V4.4 Ä‘áº¡t gate dá»± Ä‘oÃ¡n toÃ n cá»¥c nhÆ°ng dÃ¹ng prior offline vÃ  chÆ°a kiá»ƒm tra trÃªn pool GA. VÃ¬ váº­y bÆ°á»›c káº¿ lÃ  Gate 0 háº­u kiá»ƒm, chÆ°a pháº£i confirmatory integration.
+
+## 8. Nháº­t kÃ½ triá»ƒn khai (cáº­p nháº­t 2026-12-09)
+
+- V4.3 implementation Ä‘Ã£ cÃ³ `canonical.py`, `runner.py`, `analyze.py`, tests canonical/isomorphism vÃ  verifier read-only. Dev30 hoÃ n táº¥t; verifier PASS 90 cell, Ä‘Ãºng 68 search call/arm, cÃ¹ng common hash, B_requery 8 verification, hashes config/data/source khá»›p. Cá» V4.1 `best_gen20_differs_from_event_log` xuáº¥t hiá»‡n á»Ÿ 7 raw_d1 cell do so generation 20 vá»›i prefix 68; Ä‘Æ°á»£c ghi A-4 vÃ  chá»‰ cá» nÃ y Ä‘Æ°á»£c phÃ©p.
+- Dev30 primary: proposal efficiency canonical_mutâˆ’raw_d1 = âˆ’0,01838, CI95 [âˆ’0,03660, âˆ’0,00163], Holm p 0,1453; selected true mean validation = +0,000294, CI95 [âˆ’0,000920, +0,001526], Holm p 0,7456. ChÆ°a chá»©ng minh efficiency advantage; quality NI margin âˆ’0,0005 chÆ°a Ä‘áº¡t á»Ÿ dev.
+- A-5 tÄƒng confirmatory V4.3 tá»« n=75 lÃªn n=180 vÃ¬ power xáº¥p xá»‰ NI táº¡i n=75 ~0,512; Æ°á»›c lÆ°á»£ng nâ‰ˆ149 cho 80%, chá»n 180. Comparator/operator/budget/outcome/margin/seed entropy giá»¯ nguyÃªn. Báº£n 1.1 Ä‘Ã£ freeze; `FROZEN_HASHES_V4_3.txt` vÃ  `verify_frozen_v43.py` PASS. Confirmatory hoÃ n táº¥t 180/180 seed; `verify_v43_run.py` PASS 540/540 cell. Káº¿t quáº£ chÃ­nh: efficiency canonical_mutâˆ’raw_d1 = âˆ’0,028282, CI95 [âˆ’0,034926, âˆ’0,021923], Holm p 1,75eâˆ’12; selected true validation = âˆ’0,000339, CI95 [âˆ’0,000745, +0,000062], Holm p 0,1549. Efficiency tháº¥p hÆ¡n vÃ  quality NI (margin âˆ’0,0005) khÃ´ng Ä‘áº¡t. BÃ¡o cÃ¡o: `v4/reports/v4_3_report.md`; dá»¯ liá»‡u/phÃ¢n tÃ­ch á»Ÿ `v4_runs/v4_3/confirmatory180/` vÃ  `confirmatory180_results/`.
+- V4.4 Ä‘Ã£ trÃ­ch xuáº¥t 423,624 hash duy nháº¥t; 26 raw/19 structural feature; split/hash verifier PASS. Structural Random Forest Ä‘Æ°á»£c chá»n báº±ng tune AUC; holdout AUC 0.96517 [0.96316, 0.96709], false-veto 0/4,290 positive; cáº£ hai gate PASS. Táº­p cutoff veto 12,586/42,274 kiáº¿n trÃºc. BÃ¡o cÃ¡o ghi nháº­n bootstrap CI false-veto suy biáº¿n [0,0] do khÃ´ng cÃ³ sá»± kiá»‡n vÃ  thiáº¿u CI trÃªn má»i model trong báº£ng theo yÃªu cáº§u prereg; khÃ´ng dÃ¹ng cÃ¡c Ä‘iá»u nÃ y Ä‘á»ƒ thay gate.
+- `FINAL_V4_REPORT.md` Ä‘Ã£ tá»•ng há»£p V4.1â€“V4.4; `v4/checkpoints/PROGRESS.md` cáº­p nháº­t Ä‘áº¿n 2026-12-09.
+
+## 9. HÆ°á»›ng tiáº¿p theo â€” Gate 0 trÆ°á»›c khi quyáº¿t Ä‘á»‹nh SAFI-GA
+
+Review má»›i Ä‘áº·t ra cÃ¡c váº¥n Ä‘á» cÃ³ cÆ¡ sá»Ÿ: V4.4 Ä‘o dá»± Ä‘oÃ¡n trÃªn holdout hash toÃ n cá»¥c chá»© khÃ´ng pháº£i proposal pool cá»§a GA; model dÃ¹ng 100.000 nhÃ£n mean validation offline; raw RF máº¡nh hÆ¡n structural RF; vÃ  veto 30% tháº¥p trÃªn táº­p toÃ n cá»¥c cÃ³ thá»ƒ khÃ´ng há»¯u Ã­ch trong quáº§n thá»ƒ GA Ä‘Ã£ Ä‘Æ°á»£c chá»n lá»c. VÃ¬ váº­y giá»¯ lá»±a chá»n trÆ°á»›c Ä‘Ã¢y (ba arm Raw D1 / hard veto / soft ranking, cháº¥t lÆ°á»£ng lÃ  endpoint chÃ­nh á»Ÿ cÃ¹ng query budget) nhÆ° **phÆ°Æ¡ng Ã¡n dá»± phÃ²ng**, chÆ°a cháº¡y confirmatory.
+
+### 9.1 Gate 0 â€” háº­u kiá»ƒm trÃªn proposal logs, khÃ´ng tiÃªu thá»¥ query má»›i
+
+CÃ¡c log V4.1 náº±m á»Ÿ `v4/experiments/v4_1/confirmatory/raw/`; V4.3 cÃ³ `props` vÃ  `evals` dÆ°á»›i `v4_runs/v4_3/confirmatory180/raw/`. Chá»‰ dÃ¹ng Ä‘á»ƒ phÃ¢n tÃ­ch háº­u kiá»ƒm; khÃ´ng Ä‘á»•i káº¿t luáº­n confirmatory, model, cutoff hay GA.
+
+| BÆ°á»›c | Input | PhÃ¢n tÃ­ch | Output / kiá»ƒm tra |
+|---|---|---|---|
+| G0.1 KhÃ³a tiÃªu chÃ­ | Review nÃ y, má»¥c tiÃªu dá»± Ã¡n, V4.4 frozen threshold | ÄÃ£ operationalize vÃ  freeze ngÆ°á»¡ng go/no-go, vÃ¹ng GA quan tÃ¢m, cÃ¡ch gá»™p seed/pool vÃ  nguá»“n thÃ´ng tin model trÆ°á»›c khi cháº¥m proposal. | `v4/reports/09_gate0_preregistration.md`; vÃ¹ng xÃ¡m 10â€“15% recoverable-call share vÃ  0,15â€“0,30 Spearman lÃ  inconclusive. |
+| G0.2 External-prior upper bound | Proposal/eval logs; feature archive; NASBench labels; V4.4 structural RF/cutoff | TÃ¡i táº¡o RF tá»« Ä‘Ãºng train sample/dependencies vÃ¬ model object chÆ°a Ä‘Æ°á»£c serialize; xÃ¡c minh dá»± Ä‘oÃ¡n tÃ¡i táº¡o vá»›i artifact. Cháº¥m score cho proposal theo Ä‘Ãºng thá»© tá»±/thá»i Ä‘iá»ƒm; sau khi lá»‹ch sá»­ Ä‘Ã£ cá»‘ Ä‘á»‹nh má»›i ná»‘i true validation Ä‘á»ƒ tÃ­nh veto/rank metrics. Cháº¡y raw RF song song lÃ m comparator vÃ¬ raw tháº¯ng structural á»Ÿ báº£ng V4.4. | Call share dÆ°á»›i cutoff theo generation, unique/query/proposal, Spearman/AUC trong pool (riÃªng vÃ¹ng true validation â‰¥0,93), finalist/selected false-veto. Gáº¯n nhÃ£n **oracle-informed/external prior, post-hoc**, khÃ´ng xem lÃ  hiá»‡u quáº£ GA kháº£ thi. |
+| G0.3 Online-only replay | CÃ¹ng thá»© tá»± historical proposals vÃ  cÃ¡c fitness observations Ä‘Ã£ Ä‘Æ°á»£c evaluator tráº£ vá» trÆ°á»›c má»—i call | Táº¡i thá»i Ä‘iá»ƒm t chá»‰ fit trÃªn cÃ¡c kiáº¿n trÃºc Ä‘Ã£ query trÆ°á»›c t; khÃ´ng dÃ¹ng nhÃ£n mean 3 repetitions hoáº·c báº¥t ká»³ káº¿t quáº£ tÆ°Æ¡ng lai nÃ o trong training/cutoff. Dá»± Ä‘oÃ¡n proposal káº¿ tiáº¿p, rá»“i cháº¥m báº±ng true outcome chá»‰ háº­u kiá»ƒm. So structural vÃ  raw feature models. | Learning curve theo sá»‘ quan sÃ¡t cÃ³ sáºµn, within-pool ranking, veto/finalist errors vÃ  má»©c á»•n Ä‘á»‹nh. ÄÃ¢y má»›i lÃ  cháº©n Ä‘oÃ¡n phÃ¹ há»£p vá»›i GA há»c tá»« run. |
+| G0.4 Quyáº¿t Ä‘á»‹nh | Káº¿t quáº£ G0.2/G0.3 vÃ  tiÃªu chÃ­ Ä‘Ã£ khÃ³a | Chá»‰ xem xÃ©t integration online náº¿u replay online cÃ³ signal trong pool, veto finalist náº±m dÆ°á»›i ngÆ°á»¡ng, vÃ  proposal savings Ä‘á»§ lá»›n so vá»›i query budget/overhead. Náº¿u chá»‰ external prior Ä‘áº¡t, pháº£i Ä‘á»•i framing thÃ nh NAS vá»›i prior ngoÃ i vÃ  tÃ­nh chi phÃ­/thÃ´ng tin riÃªng. | Gate 0 report cÃ³ go/no-go hoáº·c inconclusive; khÃ´ng Ä‘á»c láº¡i/Ä‘iá»u chá»‰nh V4.4 holdout. |
+
+### 9.2 Viá»‡c háº­u kiá»ƒm bÃ¡o cÃ¡o V4 trÆ°á»›c khi chá»‘t hÆ°á»›ng
+
+1. **ÄÃ£ bá»• sung vÃ o `docs/FINAL_V4_REPORT.md`:** raw RF > structural RF trÃªn cÃ¡c metric chÃ­nh; V4.4 lÃ  dá»± Ä‘oÃ¡n offline báº±ng prior; khÃ´ng suy rá»™ng gate toÃ n cá»¥c thÃ nh hiá»‡u quáº£ GA.
+2. **ÄÃ£ lÃ m rÃµ trong final report:** mean validation ba repetition/100.000 nhÃ£n thuá»™c phÃ¢n tÃ­ch offline Ä‘Ã£ Ä‘Äƒng kÃ½, khÃ´ng pháº£i thÃ´ng tin online miá»…n phÃ­; Ä‘Ã¢y khÃ´ng pháº£i holdout leakage ná»™i bá»™, nhÆ°ng lÃ  prior ngoÃ i náº¿u Ä‘em vÃ o GA.
+3. **ÄÃ£ bá»• sung:** exact Clopperâ€“Pearson two-sided 95% upper bound 0,000860 cho 0/4.290, chá»‰ lÃ  interval bá»• sung; bootstrap vÃ  gate preregister giá»¯ nguyÃªn.
+4. **CÃ²n láº¡i:** táº¡o CI bá»• sung cho má»i model tá»« prediction arrays trong `holdout_predictions.npz`; khÃ´ng refit/tune hay sá»­a frozen analyzer.
+5. **CÃ²n láº¡i:** sensitivity V4.3 bá» 16 paired seeds cÃ³ cá» raw-D1 prefix, gáº¯n exploratory vÃ  khÃ´ng thay káº¿t luáº­n confirmatory.
+6. **ÄÃ£ lÃ m rÃµ:** C_meanâˆ’C +0,000156 (CI [âˆ’0,000116, +0,000451], pâ‰ˆ0,330); B_requeryâˆ’C_mean +0,000399 (Holm pâ‰ˆ0,068), nÃªn khÃ´ng kháº³ng Ä‘á»‹nh pháº§n cáº£i thiá»‡n riÃªng cá»§a B_requery so vá»›i C_mean.
+
+**Go/no-go cuá»‘i:** Gate 0 prereg Ä‘Ã£ freeze ngÃ y 2026-12-11 trÆ°á»›c khi cháº¥m dá»¯ liá»‡u. ChÆ°a cháº¡y confirmatory integration. Chá»‰ láº­p prereg integration má»›i sau Gate 0 vÃ  sau khi quyáº¿t Ä‘á»‹nh mÃ´ hÃ¬nh há»c online hay prior ngoÃ i; náº¿u Gate 0 khÃ´ng cho tháº¥y signal thá»±c táº¿ trong GA proposal stream thÃ¬ dá»«ng nhÃ¡nh SAFI-GA vÃ  giá»¯ V4.4 lÃ  káº¿t quáº£ phÃ¢n tÃ­ch offline.
+
+## Gate 0 result (2026-12-11)
+
+Gate 0 on historical D1 pools is complete and returns **NO-GO for integrating the V4.4 structural SAFI veto into the tested GA path**. Integrity passed: V4.4 models/cutoff reproduced; 255 streams replayed; all logged D1 selections matched; 8,383/8,383 required hashes scored (100%). V4.3 within-pool Spearman was 0.679 and elite-finalist false veto was 0/720, but recoverable-call share was only 0.261% (95% seed-bootstrap CI [0.139%, 0.425%]), below the preregistered 10% NO-GO boundary. The V4.4 model is an external offline prior. The online-only replay was not run after this prespecified stopping condition. No confirmatory SAFI-GA integration should proceed from these results. Full methods and limitations: `v4/reports/gate0_report.md`; frozen protocol: `v4/reports/09_gate0_preregistration.md`.
+
+

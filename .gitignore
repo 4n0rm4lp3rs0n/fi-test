@@ -1,5 +1,5 @@
 venv/
-venv37/
+venv37*/
 __pycache__/
 *.pyc
 records/
@@ -8,3 +8,8 @@ datas/
 *.csv
 results/
 results*/
+zips/
+v4_runs/gate01
+v4_runs/gate0_audit
+v4_runs/gate0
+v4_runs/gate0_reaudit_20261213

@@ -1,6 +1,6 @@
-# 06 – Preregistration V4.2: Noise-aware finalist selection (DRAFT)
+# 06 – Preregistration V4.2: Noise-aware finalist selection (FROZEN)
 
-Trạng thái: **DRAFT, chưa đóng băng**. Đóng băng sau khi người dùng chạy dev-stage bằng code chính thức, khớp số tham chiếu ở mục 9, và ra lệnh. Sau đóng băng: không sửa file này; thay đổi ghi vào `AMENDMENTS.md`. Thiết kế chi tiết và lý do: `05_v4_2_design.md`.
+Trạng thái: **FROZEN ngày 2026-12-08**. Dev-stage 15 seed chạy trên máy người dùng bằng code chính thức và khớp số tham chiếu tại mục 9. Protocol và config đã khóa trước confirmatory; không sửa file này nữa, mọi thay đổi ghi vào `AMENDMENTS.md`. Thiết kế chi tiết và lý do: `05_v4_2_design.md`.
 
 ## 1. Quyết định của người dùng đã ghi nhận (2026-11-27)
 - D1 (A18): thử **cả hai** cách verification (B_distinct và B_requery), bắt đầu bằng mẫu nhỏ (~20% cỡ xác nhận = 15 seed phát triển).
@@ -50,8 +50,8 @@ Biên thực tiễn là mức chênh lệch nhỏ nhất mà ta **quyết địn
 - "Thật" = trung bình 3 repetition, vẫn là ước lượng. Một benchmark, quần thể 5, D1 cố định.
 - Mẫu dev-stage nhỏ (15) và các ước lượng thăm dò trước đó (40 seed, nguyên mẫu) chỉ mang tính tham chiếu; ước lượng hiệu ứng từ dev có thể bị thiên lệch lạc quan.
 
-## 9. Số tham chiếu của dev-stage (sandbox; người dùng phải tái lập)
-Dev-stage 15 seed `ss:20261125:15`, config draft, mô phỏng trong sandbox (đã tái lập từng bit V3 và V4.1). Trung bình chất lượng validation thật: A 0,94211; C 0,94265; B_distinct 0,94325; B_requery 0,94226. Calls verification trung bình: B_distinct 7,33; B_requery 8. B_distinct chọn kiến trúc khác C ở 9/15 seed. Mô tả (không kết luận): B_distinct − C = +0,00061 [−0,00051; +0,00162], B_requery − C = −0,00039 [−0,00162; +0,00069], cùng chiều với thăm dò 40 seed trước đó nhưng chưa phân biệt được ở n = 15. Nếu số của người dùng lệch, **dừng** và báo lại trước khi đóng băng.
+## 9. Số tham chiếu của dev-stage (đã tái lập trên máy người dùng)
+Dev-stage 15 seed `ss:20261125:15`, config draft trước khi đóng băng, chạy trên máy người dùng ngày 2026-12-08 sau khi sửa runtime compatibility cho `set_seed` và độ bền runner/analyzer. Kết quả khớp số tham chiếu sandbox: trung bình chất lượng validation thật A 0,94211; C 0,94265; B_distinct 0,94325; B_requery 0,94226. Calls verification trung bình: B_distinct 7,33; B_requery 8. B_distinct chọn kiến trúc khác C ở 9/15 seed. Mô tả (không kết luận): B_distinct − C = +0,00061 [−0,00051; +0,00162], B_requery − C = −0,00039 [−0,00162; +0,00069]. Chi tiết xác nhận: `v4_runs/v4_2/dev15_recheck_20261208_results/`.
 
 ## Amendments
 (chưa có; ghi ở `AMENDMENTS.md`)

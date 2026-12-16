@@ -83,6 +83,44 @@ class TestAnalysisLogic(unittest.TestCase):
         finally:
             shutil.rmtree(d, True)
 
+    def test_analyze_aborts_cleanly_when_no_seed_succeeded(self):
+        d = tempfile.mkdtemp()
+        try:
+            exp, res = os.path.join(d, "exp"), os.path.join(d, "res")
+            os.makedirs(os.path.join(exp, "cells"))
+            with open(os.path.join(exp, "manifest.json"), "w", encoding="utf-8") as f:
+                json.dump({"stage": "dev", "config_version": "1.0-draft", "seeds": [7]}, f)
+            with open(os.path.join(exp, "cells", "seed__7.error.json"), "w", encoding="utf-8") as f:
+                json.dump({"seed": 7, "error": "synthetic failure", "traceback": "trace details"}, f)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                rc = A.main(["--exp", exp, "--results-dir", res], truth=lambda _h: self.fail("truth must not be read"))
+            self.assertEqual(rc, 1)
+            self.assertIn("no successful seed cells", output.getvalue())
+            self.assertIn("synthetic failure", output.getvalue())
+            self.assertFalse(os.path.exists(res))
+        finally:
+            shutil.rmtree(d, True)
+
+    def test_analyze_aborts_on_partial_seed_set_before_reading_truth(self):
+        d = tempfile.mkdtemp()
+        try:
+            exp, res = os.path.join(d, "exp"), os.path.join(d, "res")
+            os.makedirs(os.path.join(exp, "cells"))
+            cells, _ = fake_cells(n=1)
+            with open(os.path.join(exp, "cells", "seed__0.json"), "w", encoding="utf-8") as f:
+                json.dump(cells[0], f)
+            with open(os.path.join(exp, "manifest.json"), "w", encoding="utf-8") as f:
+                json.dump({"stage": "dev", "config_version": "1.0-draft", "seeds": [0, 1]}, f)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                rc = A.main(["--exp", exp, "--results-dir", res], truth=lambda _h: self.fail("truth must not be read"))
+            self.assertEqual(rc, 1)
+            self.assertIn("MISSING SEEDS: [1]", output.getvalue())
+            self.assertFalse(os.path.exists(res))
+        finally:
+            shutil.rmtree(d, True)
+
 
 class TestGroundTruthIsolation(unittest.TestCase):
     def test_verify_exposes_validation_only(self):
@@ -117,15 +155,44 @@ class TestRunnerGates(unittest.TestCase):
             raise unittest.SkipTest("runner not importable here: %r" % (e,))
 
     def test_confirmatory_refused_on_draft_config(self):
-        cfg = os.path.join(HERE, "..", "configs", "v4_2.yaml")
         d = tempfile.mkdtemp()
         try:
+            frozen_cfg = os.path.join(HERE, "..", "configs", "v4_2.yaml")
+            cfg = os.path.join(d, "v4_2_draft.yaml")
+            with open(frozen_cfg, encoding="utf-8") as f:
+                config_text = f.read()
+            self.assertIn('version: "1.0-frozen"', config_text)
+            with open(cfg, "w", encoding="utf-8") as f:
+                f.write(config_text.replace('version: "1.0-frozen"', 'version: "1.0-draft"', 1))
             with self.assertRaises(SystemExit) as cm:
                 self.mod.main(["run", "--config", cfg, "--stage", "confirmatory", "--out", os.path.join(d, "x")])
             self.assertIn("REFUSED", str(cm.exception))
             with self.assertRaises(SystemExit) as cm:
                 self.mod.main(["run", "--config", cfg, "--stage", "dev", "--out", os.path.join(d, "y")])     # dev without --allow-draft
             self.assertIn("draft", str(cm.exception))
+        finally:
+            shutil.rmtree(d, True)
+
+    def test_frozen_v41_seed_call_is_aliased_without_editing_v3(self):
+        from selfmade import nbcore
+        self.assertTrue(hasattr(self.mod.nb101, "set_seed"))
+        self.assertIs(self.mod.nb101.set_seed, nbcore.set_seed)
+
+    def test_stale_error_removed_only_for_successful_cells(self):
+        d = tempfile.mkdtemp()
+        try:
+            cells = os.path.join(d, "cells")
+            os.makedirs(cells)
+            with open(os.path.join(cells, "seed__1.json"), "w", encoding="utf-8") as f:
+                json.dump({"seed": 1, "status": "ok"}, f)
+            with open(os.path.join(cells, "seed__1.error.json"), "w", encoding="utf-8") as f:
+                json.dump({"seed": 1, "error": "stale"}, f)
+            with open(os.path.join(cells, "seed__2.error.json"), "w", encoding="utf-8") as f:
+                json.dump({"seed": 2, "error": "current"}, f)
+            self.mod.clear_stale_errors(d, [1, 2])
+            self.assertFalse(os.path.exists(os.path.join(cells, "seed__1.error.json")))
+            self.assertTrue(os.path.exists(os.path.join(cells, "seed__2.error.json")))
+            self.assertEqual(self.mod.incomplete_seeds(d, [1, 2]), [2])
         finally:
             shutil.rmtree(d, True)
 

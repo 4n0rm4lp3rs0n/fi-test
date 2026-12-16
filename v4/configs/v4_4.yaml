@@ -1,0 +1,67 @@
+experiment_id: v4_4
+version: 1.0-frozen
+benchmark:
+  library: nasbench
+  tfrecord: nasbench_only108.tfrecord
+  tfrecord_sha256: 4c39c3936e36a85269881d659e44e61a245babcb72cb374eacacf75d0e5f4fd1
+  query_epochs: 108
+  repetitions: 3
+features:
+  raw: 21_edge_bits_plus_5_categorical_operations
+  structural_module: addons.v3_struct.struct_features
+  structural_count: 19
+splits:
+  hash: sha256_of_nasbench_hash_modulo_10
+  train_buckets:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  tune_buckets:
+  - 8
+  holdout_buckets:
+  - 9
+  max_train_rows: 100000
+  sample_seed: 20261209
+targets:
+  regression: mean_final_validation_accuracy_across_3_repetitions
+  elite: mean_final_validation_accuracy_at_or_above_training_90th_percentile
+  test_accuracy: report_only_excluded_from_models_and_gates
+veto:
+  oof_folds: 5
+  train_oof_score_quantile: 0.3
+  gate: false_negative_rate_among_true_elite_on_holdout
+  maximum: 0.2
+acceptance:
+  holdout_auc_minimum: 0.6
+  require_both_gates: true
+statistics:
+  bootstrap_resamples: 2000
+  importance_stability_resamples: 200
+  seed: 0
+  report_models:
+  - ridge_logistic
+  - random_forest_200_depth12
+  - gradient_boosting_depth2
+  - gradient_boosting_depth3
+  - sparse_limited_interactions
+model_parameters:
+  ridge_alpha: 1.0
+  logistic_l2_c: 1.0
+  random_forest:
+    n_estimators: 200
+    max_depth: 12
+    min_samples_leaf: 5
+  gradient_boosting:
+    n_estimators: 200
+    learning_rate: 0.05
+    depths:
+    - 2
+    - 3
+  sparse_logistic_l1_c: 0.05
+  sparse_lasso_alpha: 0.001
+out_dir: v4_runs/v4_4

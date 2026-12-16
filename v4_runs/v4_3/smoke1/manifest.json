@@ -1,0 +1,17 @@
+{
+ "experiment_id": "v4_3",
+ "stage": "dev",
+ "config_sha256": "87bf24fe7524e3eccc355028f378f58ed02405076c0c813388feec354936c3d5",
+ "config_version": "1.0-draft",
+ "seeds": [
+  1429638897
+ ],
+ "records_sha256": "4c39c3936e36a85269881d659e44e61a245babcb72cb374eacacf75d0e5f4fd1",
+ "code_sha256": {
+  "selfmade/nb101.py": "f56a29f059791b734ca9bbac8141b22185d71ff738f52b7ccbbfce203d7d1def",
+  "selfmade/nbcore.py": "70567bc0f900c65c7ce5f9a5cf109a0c25d8827347c72521a2bdafafcab09012",
+  "addons/exp_runner.py": "74a3e142090e59cee658a62487485452a2eb7fed8481efbd967906bd3434a03b",
+  "addons/v3_ops.py": "e0eabe9d33dd005d1233375ba5b3b04b5fa4e58e49f166bc969b4db8e5a26fe0"
+ },
+ "python": "3.7.9"
+}

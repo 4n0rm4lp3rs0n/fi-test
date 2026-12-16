@@ -41,6 +41,24 @@ def load_cells(exp):
     return cells, errors
 
 
+def first_error_message(exp):
+    d = os.path.join(exp, "cells")
+    if not os.path.isdir(d):
+        return "cells directory is missing: %s" % d
+    names = sorted(fn for fn in os.listdir(d) if fn.endswith(".error.json"))
+    if not names:
+        return None
+    path = os.path.join(d, names[0])
+    try:
+        with open(path, encoding="utf-8") as f:
+            item = json.load(f)
+        detail = item.get("error", "unknown error")
+        trace = item.get("traceback", "")
+        return "%s: %s%s" % (path, detail, ("\n" + trace[-1200:]) if trace else "")
+    except Exception as e:
+        return "%s: could not read error record: %r" % (path, e)
+
+
 def outcomes_table(cells, truth, search_calls_b=68):
     rows = []
     for c in cells:
@@ -139,10 +157,28 @@ def main(argv=None, truth=None):
     a = ap.parse_args(argv)
     with open(os.path.join(a.exp, "manifest.json"), encoding="utf-8") as f:
         manifest = json.load(f)
+    cells, errors = load_cells(a.exp)
+    if not cells:
+        print("ANALYSIS ABORTED: no successful seed cells; no result files were written.")
+        detail = first_error_message(a.exp)
+        if detail:
+            print("FIRST ERROR:\n%s" % detail)
+        return 1
+    expected = set(int(s) for s in manifest.get("seeds", []))
+    actual = set(int(c["seed"]) for c in cells)
+    missing = sorted(expected - actual)
+    if errors or missing:
+        print("ANALYSIS ABORTED: run is incomplete (%d error file(s), %d missing seed cell(s)); "
+              "no result files were written." % (errors, len(missing)))
+        if missing:
+            print("MISSING SEEDS: %s" % missing[:10])
+        detail = first_error_message(a.exp)
+        if detail:
+            print("FIRST ERROR:\n%s" % detail)
+        return 1
     if truth is None:
         from outcomes import Outcomes
         truth = Outcomes(a.records).val_test_means
-    cells, errors = load_cells(a.exp)
     df = outcomes_table(cells, truth)
     os.makedirs(a.results_dir, exist_ok=True)
     confirmatory = manifest.get("stage") == "confirmatory" and str(manifest.get("config_version", "")).endswith("-frozen")
