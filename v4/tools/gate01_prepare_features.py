@@ -63,6 +63,12 @@ def prepare_nb101(records,out_dir,budgets=(4,12,36,108)):
         _save(os.path.join(out_dir,'nb101_cifar10_%d'%b,'features.npz'),h,r,s,y,raw_names,NB101_STRUCT_NAMES,
               {'benchmark':'nasbench101','budget':b,'target':'mean final_validation_accuracy over available repeats'},trials)
 
+def _nb201_pct_to_frac(value):
+    # NAS-Bench-201 valid-accuracy is always reported on the [0, 100] percentage
+    # scale; unconditionally divide by 100.0 so <=1.0% models (e.g. 1.0% on
+    # CIFAR-100 or 0.8333% on ImageNet16-120) are not left unscaled as 1.0/0.833.
+    return float(value) / 100.0
+
 def prepare_nb201(records,out_dir,tasks):
     sys.path.insert(0,str(ROOT/'nb201_api'))
     from nas_201_api.api_201 import NASBench201API
@@ -81,7 +87,7 @@ def prepare_nb201(records,out_dir,tasks):
                 for trial_seed in available:
                     info=api.get_more_info(idx,dataset,iepoch=iepoch,hp=hp,is_random=int(trial_seed))
                     value=info.get('valid-accuracy')
-                    if value is not None:vals.append(float(value)/100.0 if float(value)>1 else float(value))
+                    if value is not None:vals.append(_nb201_pct_to_frac(value))
             except Exception: continue
             if not vals: continue
             hashes.append(str(arch));ops=op_ids_from_arch(str(arch));raw.append(raw_onehot(ops))

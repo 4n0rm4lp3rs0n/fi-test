@@ -71,7 +71,5 @@ def main():
         if a.benchmark=='all':_run(['v4/tools/gate01_compare.py','--config',str(cfg_path)])
         else:
             for t in selected:
-                _run(['v4/tools/gate01_compare.py','--features',os.path.join(out,t['id'],'features.npz'),
-                  '--pools',os.path.join(out,t['id'],'pools.jsonl'),'--task',t['id'],
-                  '--out',os.path.join(out,t['id'],'comparison'),'--call-cap',str(t.get('call_cap',68))])
+                _run(['v4/tools/gate01_compare.py','--config',str(cfg_path),'--task',t['id']])
 if __name__=='__main__':main()

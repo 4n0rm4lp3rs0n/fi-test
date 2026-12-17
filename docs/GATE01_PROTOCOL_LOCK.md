@@ -21,7 +21,7 @@ The existing 10-way hash bucket remains `SHA256(canonical_hash)[:8] mod 10`.
 - Primary ranking and recoverable-call cohort is N∪H. Report H-only separately as the strict holdout sensitivity. Report ALL only as a descriptive reference.
 - Report cohort counts, eligible-pool coverage and excluded rows for every cohort. Do not claim a cohort metric when fewer than 100 pools have at least four unique eligible members; mark it `insufficient coverage`.
 
-The analysis writes separate outputs under each task's `comparison/N_union_H`, `comparison/H_only`, and `comparison/ALL` directories. Models and cutoffs are fit once per task using F and reused across cohorts.
+The analysis writes separate outputs under each task's `N_union_H`, `H_only`, and `ALL` directories (`v4_runs/gate01/<task>/{N_union_H,H_only,ALL}/`). Models and cutoffs are fit once per task using F and reused across cohorts.
 
 This split intentionally changes Gate01 relative to the prior draft/current exploratory run: Gate0's fit/tune/holdout implementation is not reproduced exactly. The smaller fit sample creates a non-fit pool cohort N so N∪H can be evaluated while keeping a hash-disjoint tune bucket and holdout bucket. Report this difference in every summary and do not compare Gate01 N∪H values as if they were directly identical to Gate0 metrics.
 

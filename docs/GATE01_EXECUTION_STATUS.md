@@ -1,28 +1,26 @@
 # Gate01 (SAFI + D1) — trạng thái triển khai
 
-Ngày cập nhật: 2026-12-16  
-Trạng thái: **đã hoàn tất chấm offline và đóng hồ sơ Gate01**.
+Ngày cập nhật: 2026-12-17  
+Trạng thái: **đã sửa lỗi NB201, tái tạo tất định & chấm lại sạch cả 9 task, hoàn tất hậu kiểm và đóng gói hoàn toàn V4/Gate01**.
 
 ## Phạm vi
 
-Chín task: NAS-Bench-101 CIFAR-10 ở 4/12/36/108 epoch; NAS-Bench-201 CIFAR-10-valid/12, CIFAR-100/12 và /200, ImageNet16-120/12 và /200. Mỗi task có 180 seed và tối đa 68 call/seed. Báo cáo gồm N∪H headline, H-only sensitivity và ALL descriptive.
+Chín task: NAS-Bench-101 CIFAR-10 ở 4/12/36/108 epoch; NAS-Bench-201 CIFAR-10-valid/12, CIFAR-100/12 và /200, ImageNet16-120/12 và /200. Mỗi task có 180 seed tất định và tối đa 68 call/seed. Báo cáo sạch gồm 3 cohort `N_union_H` (headline), `H_only` (sensitivity) và `ALL` (descriptive).
 
-## Tóm tắt kết quả
+## Tóm tắt kết quả sạch (sau sửa lỗi NB201 2026-12-17)
 
-Cả 9 cohort N∪H đạt tối thiểu 100 pool đủ điều kiện. Recoverable-call share đều dưới 10% (mốc NO-GO); SAFI Spearman đều trên 0.30, nhưng raw-feature RF Spearman cao hơn ở cả 9 task. H-only không đủ coverage ở mọi task. Kết luận: **NO-GO cho SAFI screen đã thử với D1 theo recoverable utility**. Đây là offline replay, không phải kiểm tra can thiệp online/counterfactual GA.
+Cả 9 cohort `N_union_H` đạt tối thiểu 100 pool đủ điều kiện (`1.038–2.679` pools). Recoverable-call share đạt **0,5%–2,5%** (mẫu số `68`) hay **0,8%–3,5%** (mẫu số call trong cohort) — đều thấp hơn xa mốc NO-GO `10%`. SAFI Spearman đạt `0,391–0,618` (> 0,30), nhưng **raw-feature RF vượt trội cả Spearman (`0,617–0,711`) lẫn AUC (`0,869–0,951`) ở cả 9/9 task**. `H_only` (`1–12` pools) không đủ coverage nên chỉ mô tả. Kết luận: **NO-GO cho SAFI screen đã thử với D1 theo recoverable utility**.
 
-## Protocol, khác biệt và provenance
+## Protocol, hậu kiểm & provenance
 
-Protocol F/N/H dùng mẫu fit 25% từ buckets 0–7; bucket 8 tune; bucket 9 H; phần còn lại của buckets 0–7 là N. Cách này khác Gate 0 và các lượt Gate01 exploratory trước. Pool/features được tạo trước và tái sử dụng khi scoring lại; kết quả exploratory đã được xem, nên không mô tả đây là preregistration mù hoàn toàn.
-
-Gate01 liên quan về câu hỏi offline external prior với tùy chọn R0 trong review V4, nhưng **không phải R0 nguyên bản**: không dùng V4.1 tune/V4.3 test, cũng không dùng thiết kế quantile-per-pool nêu trong review.
+- Đã sửa lỗi đổi đơn vị `<= 1,0%` trong `v4/tools/gate01_prepare_features.py` và khôi phục sạch 4 archive NB201 khớp `eda_results/nb201_full_accuracy_by_arch.csv` đến `≤ 2,98×10⁻⁸` (0 finalist đứt kết nối).
+- Đã sửa `nb201_cross_mut` (`1..5`), khóa seed tất định NB101, chuẩn hóa `gate01_run_all.py`, xóa rác exploratory cũ ở gốc mỗi task, và xác nhận **8/8 unit test PASS** cùng `48/48` artifact đóng hồ sơ Gate 0 còn nguyên vẹn nội dung (`0` content diff).
+- Protocol F/N/H dùng mẫu fit 25% từ buckets 0–7; bucket 8 tune; bucket 9 H; phần còn lại của buckets 0–7 là N. Gate01 liên quan về câu hỏi offline external prior với tùy chọn R0 trong review V4, nhưng **không phải R0 nguyên bản**.
 
 ## Artifacts và tái tạo
 
-- Protocol: `docs/GATE01_PROTOCOL_LOCK.md`
-- Kết quả: `docs/GATE01_RESULTS_FINAL.md`
-- Closeout/handoff: `docs/GATE01_R0_CLOSEOUT.md`, `docs/HANDOFF_GATE01_R0.md`
-- Config/code: `v4/configs/gate01.yaml`, `v4/tools/gate01_*.py`, adapter `v4/src/v4_5/nb201_features.py`
-- Inputs, manifests, per-cohort reports, fitted models: `v4_runs/gate01/`
-
-Scoring lại không cần tải API hay chạy benchmark; dùng feature archives và pools đã đưa vào bundle. Chỉ tái trích xuất NB201 từ `.pth` gốc mới cần runtime RAM lớn. Xem `docs/GATE01_MANUAL_RUN.md` để chạy thủ công.
+- Protocol & kết quả: `docs/GATE01_PROTOCOL_LOCK.md`, `docs/GATE01_RESULTS_FINAL.md`
+- Closeout & handoff: `docs/GATE01_R0_CLOSEOUT.md`, `docs/HANDOFF_GATE01_R0.md`
+- Hậu kiểm tự động: `v4_runs/gate01/nb201_feature_repair_audit.json`, `v4_runs/gate01/gate01_postcheck_audit.json`
+- Gói đóng hồ sơ sạch: `zips/V4_GATE01_FINAL_CLOSEOUT_20261217.zip` (kèm `.manifest.json` và `.sha256.txt`)
+- Đề xuất hướng nghiên cứu mới (V5): `docs/V5_PROPOSAL_3_DIRECTIONS.md`

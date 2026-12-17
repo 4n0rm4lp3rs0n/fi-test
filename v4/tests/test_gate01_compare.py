@@ -28,11 +28,14 @@ class Gate01CompareTests(unittest.TestCase):
                   'role':'finalist' if pos==0 else 'candidate'})
             pools.write_text('\n'.join(json.dumps(x) for x in lines)+'\n',encoding='utf-8')
             analyze(str(features),str(pools),str(out),'synthetic_test',call_cap=1)
-            result=json.loads((out/'gate01_results.json').read_text(encoding='utf-8'))
-            self.assertEqual(result['task'],'synthetic_test')
-            self.assertTrue((out/'gate01_report.md').exists())
-            self.assertTrue((out/'gate01_summary.csv').exists())
-            self.assertTrue((out/'safi_structural_rf.joblib').exists())
+            for cohort in ('N_union_H','H_only','ALL'):
+                cdir=out/cohort
+                result=json.loads((cdir/'gate01_results.json').read_text(encoding='utf-8'))
+                self.assertEqual(result['task'],'synthetic_test')
+                self.assertEqual(result['cohort'],cohort)
+                self.assertTrue((cdir/'gate01_report.md').exists())
+                self.assertTrue((cdir/'gate01_summary.csv').exists())
+                self.assertTrue((cdir/'safi_structural_rf.joblib').exists())
 
 
 if __name__=='__main__': unittest.main()

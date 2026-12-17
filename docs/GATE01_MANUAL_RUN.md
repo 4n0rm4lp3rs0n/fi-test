@@ -10,15 +10,12 @@ Từ thư mục gốc repository trong PowerShell:
 .\venv37\Scripts\python.exe .\v4\tools\gate01_run_all.py --stage compare --benchmark all
 ```
 
-Hoặc chấm một task trực tiếp:
+Hoặc chấm một task trực tiếp theo đúng config khóa:
 
 ```powershell
 .\venv37\Scripts\python.exe .\v4\tools\gate01_compare.py `
-  --features .\v4_runs\gate01\nb101_cifar10_108\features.npz `
-  --pools .\v4_runs\gate01\nb101_cifar10_108\pools.jsonl `
-  --task nb101_cifar10_108 `
-  --out .\v4_runs\gate01\nb101_cifar10_108\comparison `
-  --call-cap 68
+  --config .\v4\configs\gate01.yaml `
+  --task nb101_cifar10_108
 ```
 
 Config khóa là `v4/configs/gate01.yaml`. Không đổi split, cutoff, task, seed hoặc ngưỡng nếu mục tiêu là tái tạo đúng kết quả đã báo cáo. Các báo cáo được ghi dưới mỗi task trong `N_union_H/`, `H_only/`, `ALL/`.

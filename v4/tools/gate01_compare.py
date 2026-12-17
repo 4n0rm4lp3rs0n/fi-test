@@ -155,7 +155,8 @@ def _analyze_cohort(npz_path,pools_path,out_dir,task,call_cap=68,experiment_cfg=
     for seed,v in sorted(calls_by_seed.items()):
         n=max(1,v['calls'])
         per_seed.append({'seed':seed,'calls':v['calls'],'below_cutoff_share':v['below']/float(n),
-                         'recoverable_call_share':v['recoverable']/float(call_cap)})
+                         'recoverable_call_share':v['recoverable']/float(call_cap),
+                         'recoverable_call_share_in_cohort':v['recoverable']/float(n)})
     def mean_metric(key):
         vals=[]
         byseed={}
@@ -166,8 +167,10 @@ def _analyze_cohort(npz_path,pools_path,out_dir,task,call_cap=68,experiment_cfg=
     true_elite=[f for f in finalists if f['true_elite']]
     share_below=[r['below_cutoff_share'] for r in per_seed]
     share_recover=[r['recoverable_call_share'] for r in per_seed]
+    share_recover_cohort=[r['recoverable_call_share_in_cohort'] for r in per_seed]
     rho=mean_metric('structural_spearman');auc=mean_metric('structural_auc')
     rec=float(np.mean(share_recover)) if share_recover else None
+    rec_cohort=float(np.mean(share_recover_cohort)) if share_recover_cohort else None
     min_pools=int(metrics_cfg.get('min_eligible_pools',100))
     coverage_status='adequate' if len(pool_stats)>=min_pools else 'insufficient coverage'
     summary={'task':task,'cohort':cohort,'cohort_coverage_status':coverage_status,'eligible_pools':len(pool_stats),'minimum_eligible_pools':min_pools,'fit_sample_fraction':float(fit_cfg.get('fit_sample_fraction',1.0)),'fit_sample_salt':fit_cfg.get('fit_sample_salt',''), 'n_seeds':len(per_seed),'selected_calls':sum(x['calls'] for x in per_seed),
@@ -184,6 +187,7 @@ def _analyze_cohort(npz_path,pools_path,out_dir,task,call_cap=68,experiment_cfg=
         'rate':float(np.mean([r['veto'] for r in selected_final])) if selected_final else None},
       'raw_baseline':{'spearman':mean_metric('raw_spearman'),'elite_region_spearman':mean_metric('raw_elite_spearman'),
                       'within_pool_auc':mean_metric('raw_auc')},
+      'recoverable_call_share_in_cohort':{'mean':rec_cohort,'ci95':_ci(share_recover_cohort,rng,n_boot)},
       'gate0_reference_rules':dict({'call_cap_denominator':call_cap},**metrics_cfg['gate0_reference']),
       'per_seed':per_seed,'pool_metrics':pool_stats,'fit_split_counts':d['split_counts'],
       'raw_feature_count':d['raw_dim'],'structural_feature_count':d['structural_dim'],

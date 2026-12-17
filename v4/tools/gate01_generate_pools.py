@@ -20,7 +20,7 @@ def _file_sha(path):
     return h.hexdigest()
 
 def nb201_cross_mut(a,b,rng,rate=.05):
-    cut=rng.randint(1,6); out=[]
+    cut=rng.randint(1,5); out=[]
     for child in (a[:cut]+b[cut:],b[:cut]+a[cut:]):
         z=list(child)
         for i in range(6):
@@ -37,6 +37,7 @@ def _nb101_genome(raw,space):
 def generate(archive,benchmark,out,seeds=180,call_cap=68,base_seed=20261215,popsize=5,tournament_size=3,
              mutation_rate=.05,m=6,init_calls=9):
     z=np.load(archive,allow_pickle=False); hashes=[str(h) for h in z['hashes']]
+    raw_arr=z['raw']
     target=z['target'].astype(float);bucket=z['bucket'].astype(int);h2i={h:i for i,h in enumerate(hashes)}
     trial_targets=z['target_trials'].astype(float) if 'target_trials' in z else None
     allowed={h:i for i,h in enumerate(hashes)}
@@ -50,7 +51,7 @@ def generate(archive,benchmark,out,seeds=180,call_cap=68,base_seed=20261215,pops
         from selfmade import nb101
         from addons import v3_ops
         space=nb101.NASBench101Space()
-        def to_genome(h):return _nb101_genome(z['raw'][allowed[h]],space)
+        def to_genome(h):return _nb101_genome(raw_arr[allowed[h]],space)
         def key(g):return v3_ops.arch_key(space,g)
         def hash_of(g):return key(g)
         def crossmut(a,b,r):
@@ -64,6 +65,7 @@ def generate(archive,benchmark,out,seeds=180,call_cap=68,base_seed=20261215,pops
     all_hashes=list(allowed);rows=[];common_rows=[]
     for s in range(int(seeds)):
         seed=int(base_seed+s);rng=random.Random(seed)
+        if benchmark=='nb101': random.seed(seed)
         initial=rng.sample(all_hashes,int(init_calls));counts={h:1 for h in initial}
         common=[(to_genome(h),observed(h,rng),h) for h in initial]
         evaluated=[(h,fit) for _,fit,h in common]
@@ -135,7 +137,7 @@ def generate(archive,benchmark,out,seeds=180,call_cap=68,base_seed=20261215,pops
       'nb201_crossover':'one-point over six edges; categorical per-edge mutation',
       'nb101_crossover':'selfmade.nb101.NASBench101Space.vanilla_crossover and vanilla_mutation',
       'fitness':'one randomly sampled validation repeat per evaluation; archive target is mean validation across repeats',
-      'scored_pool_split':'holdout hash bucket 9 only; GA searches the complete task space',
+      'scored_pool_split':'N_union_H primary (non-fit buckets 0-7 plus holdout bucket 9), H_only sensitivity (bucket 9), ALL descriptive; GA searches the complete task space',
       'common_log_sha256':_file_sha(common_path)}
     with open(out+'.manifest.json','w',encoding='utf-8') as f:json.dump(manifest,f,indent=2,sort_keys=True)
     z.close()

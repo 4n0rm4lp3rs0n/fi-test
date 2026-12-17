@@ -7,11 +7,23 @@ import sys
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'v4'/'src'))
 
-from v4.tools.gate01_generate_pools import generate
+from v4.tools.gate01_generate_pools import generate, nb201_cross_mut
 from v4_5.nb201_features import arch_string, raw_onehot, structural_features
 
 
 class Gate01PoolTests(unittest.TestCase):
+    def test_nb201_crossover_always_splits_interior(self):
+        import random
+        rng = random.Random(0)
+        a = (0, 0, 0, 0, 0, 0)
+        b = (1, 1, 1, 1, 1, 1)
+        for _ in range(200):
+            c1, c2 = nb201_cross_mut(a, b, rng, rate=0.0)
+            self.assertNotEqual(c1, a)
+            self.assertNotEqual(c1, b)
+            self.assertNotEqual(c2, a)
+            self.assertNotEqual(c2, b)
+
     def test_nb201_d1_emits_bounded_selected_calls(self):
         with tempfile.TemporaryDirectory() as tmp:
             h=[];r=[];s=[];y=[];b=[]

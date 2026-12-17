@@ -29,4 +29,10 @@ class NB201FeatureTests(unittest.TestCase):
         with self.assertRaises(ValueError): structural_features((0,1,2))
         with self.assertRaises(ValueError): arch_string((0,1,2,3,4,5))
 
+    def test_nb201_percent_scaling_handles_sub_one_percent(self):
+        from v4.tools.gate01_prepare_features import _nb201_pct_to_frac
+        self.assertAlmostEqual(_nb201_pct_to_frac(1.0), 0.01, places=8)
+        self.assertAlmostEqual(_nb201_pct_to_frac(0.833333), 0.00833333, places=8)
+        self.assertAlmostEqual(_nb201_pct_to_frac(73.49), 0.7349, places=8)
+
 if __name__=="__main__":unittest.main()

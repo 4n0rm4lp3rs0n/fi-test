@@ -1,7 +1,7 @@
 # Project handoff — V4 to Gate01 (SAFI + D1)
 
-Ngày cập nhật: 2026-12-16  
-Phạm vi: toàn bộ chương trình nghiên cứu V4 trong workspace, từ V4.1 đến Gate 0/P1–P7 và Gate01. Tài liệu này là handoff dự án tổng thể; Gate01/R0-related là giai đoạn cuối, không phải toàn bộ dự án.
+Ngày cập nhật: 2026-12-17 (hoàn tất sửa lỗi NB201, tái tạo tất định 9/9 task, hậu kiểm và đóng gói hoàn toàn V4/Gate01)  
+Phạm vi: toàn bộ chương trình nghiên cứu V4 trong workspace, từ V4.1 đến Gate 0/P1–P7 và Gate01 (bản sạch 9/9 task). Hướng nghiên cứu tiếp theo được chuyển sang **V5** (`docs/V5_PROPOSAL_3_DIRECTIONS.md`).
 
 ## 1. Mục tiêu cần đạt được
 
@@ -22,17 +22,16 @@ Review `V4_BUNDLE_V2_REVIEW_AND_DIRECTION.md` gọi một phân tích offline th
 - **Gate 0:** **NO-GO cho tích hợp SAFI hard-veto theo cutoff đã khóa**. Trên V4.3, recoverable-call share là 0.261% (CI 0.139%–0.425%), thấp hơn ngưỡng NO-GO 10%. Online-only replay dừng theo stopping rule đã đăng ký và không chạy.
 - **P1–P7:** audit overlap, sensitivity tiers, provenance/replay, bootstrap, diễn giải P5 hậu prefix, closeout và artifact verification đã hoàn tất. Các phân tích hậu kiểm không đổi quyết định Gate 0. Historical scorer SHA không còn trong Git/stash; replay bằng scorer hiện có khớp các summary/CI nhưng không chứng minh byte-level source identity.
 
-### Gate01 SAFI + D1
+### Gate01 SAFI + D1 (bản sạch sau sửa lỗi & hậu kiểm 2026-12-17)
 
-- Đã chấm 9 task: NB101 CIFAR-10 4/12/36/108 epoch; NB201 CIFAR-10-valid/12, CIFAR-100/12 và /200, ImageNet16-120/12 và /200. NB201 CIFAR-10/200 bị loại vì không có validation độc lập.
-- Mỗi task có 180 seed, tối đa 68 call/seed; structural SAFI và raw RF baseline fit riêng theo task. N∪H là cohort headline; H-only là sensitivity; ALL là descriptive.
-- Cả 9 task N∪H có đủ coverage. Recoverable share dưới 10% ở cả 9; Spearman SAFI trên 0.30 nhưng raw RF Spearman cao hơn ở cả 9. Không quan sát finalist false-veto, nhưng zero observed không chứng minh population risk bằng zero.
-- Kết luận Gate01: **NO-GO cho SAFI screen đã thử cùng D1 theo recoverable-call utility**. Đây là offline replay, không ước lượng trajectory GA nếu bật SAFI online.
-- Kết quả exploratory trước đó đã được xem; sau đó feature/pool có sẵn được chấm lại theo protocol F/N/H đã khóa. Vì vậy không mô tả Gate01 là preregistration mù hoàn toàn.
+- Đã sửa sạch 4 archive NB201 bị lỗi đổi đơn vị `<= 1,0%`, tái tạo pool tất định (180 seed, tối đa 68 call/seed) và chấm lại sạch cả 9 task: NB101 CIFAR-10 4/12/36/108 epoch; NB201 CIFAR-10-valid/12, CIFAR-100/12 và /200, ImageNet16-120/12 và /200. NB201 CIFAR-10/200 bị loại vì không có validation độc lập.
+- Cả 9 cohort `N_union_H` đạt coverage (`1.038–2.679` pools ≥ 100). `recoverable_call_share` là **0,5%–2,5%** (`/68`) và **0,8%–3,5%** (`/cohort calls`) — đều thấp hơn xa mốc NO-GO `10%`. SAFI Spearman đạt `0,391–0,618` (> 0,30) nhưng **Raw RF vượt SAFI cả Spearman (`0,617–0,711`) lẫn AUC (`0,869–0,951`) ở cả 9/9 task**. Không quan sát elite finalist false-veto (`0/4.790`), nhưng 0 quan sát không chứng minh rủi ro tổng thể bằng 0. `H_only` (`1–12` pools) chỉ mô tả.
+- Kết luận Gate01: **NO-GO dứt khoát cho SAFI hard-veto (global OOF q30) cùng D1 trên cả 9/9 task sạch**. Đây là offline replay, không ước lượng trajectory GA online.
+- Kết quả exploratory trước đó đã được xem trước khi khóa F/N/H; vì vậy không mô tả Gate01 là preregistration mù hoàn toàn.
 
 ### Trạng thái bàn giao
 
-Hồ sơ tài liệu, code và kết quả đã được đóng gói. Không cần chạy tay thêm để đọc hoặc tái tạo bước compare Gate01 từ archive; không cần nạp lại NAS-Bench API. Tái trích xuất NAS-Bench-201 từ file `.pth` gốc vẫn cần runtime RAM lớn.
+Hồ sơ V4, Gate 0 và Gate01 đã **đóng gói hoàn toàn** tại `zips/V4_GATE01_FINAL_CLOSEOUT_20261217.zip` (kèm `.manifest.json` và `.sha256.txt`, xác minh 100% file khớp SHA-256). Không còn việc tồn đọng cho V4; mọi đề xuất nâng cấp hiệu năng tiếp theo được tách sang **V5** (`docs/V5_PROPOSAL_3_DIRECTIONS.md`).
 
 ## 3. Những file liên quan
 
@@ -91,3 +90,21 @@ Hồ sơ tài liệu, code và kết quả đã được đóng gói. Không c�
 3. Không còn bước tính toán bắt buộc để đóng V4/Gate 0/Gate01. Để chạy lại scoring Gate01, theo `docs/GATE01_MANUAL_RUN.md` và dùng `--stage compare`; không cần tái tạo benchmark inputs.
 4. Nếu muốn đúng R0 theo review, mở thí nghiệm mới: preregister trước scoring, tune quy tắc quantile trên V4.1, evaluate trên V4.3, khóa call/pool metrics và stopping thresholds, rồi kiểm tra code bằng ground-truth độc lập. Không gộp kết quả đó vào Gate01 hiện tại.
 5. Nếu muốn kiểm tra tác động nhân quả của SAFI lên GA, cần thiết kế can thiệp online riêng. Gate 0 và Gate01 đều là replay ngoại tuyến, không trả lời câu hỏi counterfactual.
+
+## 7. Phụ lục kiểm toán độc lập & hoàn tất khắc phục (2026-12-16 → 2026-12-17)
+
+Kiểm toán trực tiếp trên mã nguồn, dữ liệu và gói cũ `zips/GATE01_R0_BUNDLE_20261216.zip` đã phát hiện **1 lỗi nghiêm trọng trên 4 task NB201** và 5 vấn đề kỹ thuật khác; **toàn bộ đã được sửa triệt để, chạy lại sạch và hậu kiểm PASS ngày 2026-12-17**:
+
+0. **[ĐÃ SỬA & XÁC MINH] Lỗi đổi đơn vị `<= 1,0%` trong `v4/tools/gate01_prepare_features.py` (dòng 84 cũ):**
+   - Bản cũ dùng `if float(value) > 1` khiến `341–347` kiến trúc đứt kết nối/suy biến ở 4 task NB201 (`cifar100_12/200`, `imagenet16_120_12/200`) bị biến thành siêu-elite giả `1,0000` / `0,8333` (chiếm 17,8%–22,2% số finalist trong bản 2026-12-16).
+   - **Khắc phục:** Sửa `gate01_prepare_features.py` thành chia vô điều kiện `_nb201_pct_to_frac(value) = float(value) / 100.0`, thêm test hồi quy trong `v4/tests/test_v45_nb201_features.py`, khôi phục sạch 4 file `features.npz` NB201 theo từng trial và xác minh độc lập với `eda_results/nb201_full_accuracy_by_arch.csv` đạt **`max_abs_err ≤ 2,98×10⁻⁸`** (`0` finalist đứt kết nối ở cả 5 task NB201). Nhật ký chi tiết tại `v4_runs/gate01/nb201_feature_repair_audit.json`.
+1. **[ĐÃ SỬA & CHẠY LẠI] Sinh pool tất định & chuẩn hóa runner (`gate01_generate_pools.py`, `gate01_run_all.py`, `gate01_compare.py`):**
+   - Sửa `nb201_cross_mut` sang điểm cắt nội bộ `1..5` (kèm unit test), thêm `random.seed(seed)` cho NB101 để sinh pool 100% tất định theo `base_seed`, tối ưu cache `raw_arr = z['raw']`, cập nhật manifest `'scored_pool_split'`.
+   - Sửa `gate01_run_all.py` nhánh `--benchmark nb101/nb201` dùng `--config` + `--task` để đồng nhất đường dẫn `<task>/{N_union_H,H_only,ALL}/` và `fit_sample_fraction: 0.25`.
+   - Bổ sung `recoverable_call_share_in_cohort` song song với `recoverable_call_share` (`/68`) trong `gate01_compare.py`.
+   - Đã xóa sạch toàn bộ file exploratory cũ ở gốc từng task và tái tạo + chấm lại sạch đủ **9/9 task** (`dir_clean = True`, `cohorts_sha_match = True` 9/9).
+2. **[ĐÃ HẬU KIỂM PASS] Unit tests, toàn vẹn V4/Gate 0 & đóng gói sạch:**
+   - Bộ unit test Gate01/V4.5 (`test_gate01_compare.py`, `test_gate01_pools.py`, `test_v45_nb201_features.py`): **8/8 PASS**.
+   - Kiểm tra đóng hồ sơ Gate 0 (`v4_runs/gate0/audit/final_artifact_index.json`, 48 artifacts): `42` byte-exact, `6` chỉ lệch CRLF Windows, **`0` thay đổi nội dung**; các bất biến `P1/P4/P5/NO-GO` đều **PASS**; `31/31` file markdown UTF-8 sạch. Nhật ký tại `v4_runs/gate01/gate01_postcheck_audit.json`.
+   - Gói cũ `zips/GATE01_R0_BUNDLE_20261216.zip` (có lệch SHA ở `HANDOFF_GATE01_R0.md` và chứa 4 archive NB201 bị lỗi) được **thay thế hoàn toàn** bởi gói đóng hồ sơ sạch `zips/V4_GATE01_FINAL_CLOSEOUT_20261217.zip` (kèm `.manifest.json` và `.sha256.txt`), đã kiểm tra đọc lại độc lập **100% file khớp SHA-256**.
+3. **Ghi chú phương pháp được giữ nguyên trung thực:** Cơ chế sinh pool Gate01 dùng steady-state $(\mu+2)$ truncation (`sorted(pop)[:5]`), `selected_final` chọn bằng oracle `target`, `nb201_features.structural_features` đếm op trên cả 6 cạnh, và Gate01 kiểm tra global OOF q30 veto chứ không phải within-pool quantile R0 nguyên bản. Mọi kết luận NO-GO trên 9/9 task sạch đều vững chắc.
