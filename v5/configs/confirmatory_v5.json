@@ -1,0 +1,111 @@
+{
+  "phase": "confirmatory",
+  "confirmatory": true,
+  "version": "1.0-preregistered",
+  "tasks": [
+    "nb201_cifar100",
+    "nb201_imagenet16_120",
+    "nb101_cifar10"
+  ],
+  "algos": [
+    "vanilla",
+    "d1",
+    "random_mf",
+    "v5a_raw",
+    "v5a_struct",
+    "v5b_interleaved",
+    "v5b_struct_low",
+    "v5c"
+  ],
+  "seed_range": {
+    "start": 20265001,
+    "end": 20265180,
+    "count": 180
+  },
+  "pilot_seed_range": {
+    "start": 50001,
+    "end": 50020,
+    "count": 20
+  },
+  "budget_multiplier": 76,
+  "budget_epochs_by_task": {
+    "nb201_cifar100": 15200,
+    "nb201_imagenet16_120": 15200,
+    "nb101_cifar10": 8208
+  },
+  "require_train_times": true,
+  "n_boot": 20000,
+  "boot_seed": 0,
+  "alpha": 0.05,
+  "go_alpha": 0.01,
+  "algorithm_config": {
+    "budget_multiplier": 76,
+    "max_epochs": null,
+    "n_init": 10,
+    "pop_size": 10,
+    "tournament_size": 3,
+    "mutation_rate": 0.05,
+    "batch_size": 2,
+    "pool_size": 24,
+    "n_estimators": 100,
+    "min_samples_leaf": 2,
+    "n_warmup": 16,
+    "beta": 0.5,
+    "v5a_model_type": "et",
+    "v5c_low_model_type": "et",
+    "v5c_high_model_type": "rf",
+    "v5c_low_refit_batches": 2,
+    "n_min_cf": 16,
+    "oof_folds": 5,
+    "r_low_nb201": 0.30,
+    "r_low_nb101": 0.50,
+    "k_init": 2,
+    "l_low_nb201": 14,
+    "l_low_nb101": 6,
+    "k_prom": 2
+  },
+  "locked_targets": {
+    "nb201_cifar100": {
+      "tau_med": 0.7302333414554596,
+      "tau_q25": 0.7218250036239624,
+      "tau_99pct": 0.722931008040905
+    },
+    "nb201_imagenet16_120": {
+      "tau_med": 0.46025000512599945,
+      "tau_q25": 0.45395833253860474,
+      "tau_99pct": 0.45564750507473945
+    },
+    "nb101_cifar10": {
+      "tau_med": 0.9439603388309479,
+      "tau_q25": 0.941089078783989,
+      "tau_99pct": 0.9345207354426384
+    }
+  },
+  "primary_family_2x2": [
+    ["v5a_struct", "d1"],
+    ["v5b_interleaved", "d1"],
+    ["v5c", "v5b_interleaved"],
+    ["v5c", "v5a_struct"]
+  ],
+  "mechanism_family_decomp": [
+    ["v5b_struct_low", "v5b_interleaved"],
+    ["v5c", "v5b_struct_low"],
+    ["v5a_struct", "v5a_raw"],
+    ["v5b_interleaved", "random_mf"]
+  ],
+  "go_nogo_rules": {
+    "nb201": {
+      "strong_go_min_delta": 0.0050,
+      "strong_go_min_speedup": 1.5,
+      "strong_go_holm_alpha": 0.01,
+      "no_go_max_delta": 0.0020,
+      "no_go_max_speedup": 1.2
+    },
+    "nb101": {
+      "strong_go_min_delta": 0.0010,
+      "strong_go_min_speedup": 1.5,
+      "strong_go_holm_alpha": 0.01
+    },
+    "parsimony_rule": "Prefer simpler component (v5b_interleaved or v5b_struct_low) unless v5c establishes clear positive incremental gain over both simpler components."
+  }
+}

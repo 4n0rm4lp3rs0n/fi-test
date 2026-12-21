@@ -1,0 +1,61 @@
+{
+  "algos": [
+    "vanilla",
+    "d1",
+    "random_mf",
+    "v5a_raw",
+    "v5a_struct",
+    "v5b_interleaved",
+    "v5b_struct_low",
+    "v5c"
+  ],
+  "budget_multiplier": 76,
+  "code_and_config_sha256": {
+    "v5/configs/confirmatory_v5.json": "2be9e7450c45cd5dc20a4805f46c51d668fc7d5a6232a5020809bb0d22230eb5",
+    "v5/src/algorithms.py": "eea34c67327f58581d36cd0d7f9e2e09a7425663073f5155b60b2a84b93d539b",
+    "v5/src/budget.py": "d2c2e7cbe0f47491cf9e1bdf792d3628e316d2bc626163f5e654274dc758b379",
+    "v5/src/data.py": "b9cac4254e50c9d6292c32972d0a84e5fc996bb00157a00afb5822f72d08ad51",
+    "v5/src/features_v5.py": "59d58d1758676cc7787857d330c187fdbaa34fcb96a5e56c2ead6694b8cf9a65",
+    "v5/src/operators.py": "af0b884c5c686ac89beae6c5ad8fbf4b1d27dfee3bdeb99898a9ee75057c7cd4",
+    "v5/src/stats.py": "f3ac1e656aa2fefb90a9c5d8f5cc9d6c0a023ed69c809cc649f5dc7490b3ef24",
+    "v5/src/surrogate.py": "02f7b828fc7b11a7d29da36219c13e118cd9d7b12c08577632a9fa76551d6558",
+    "v5/tools/extract_nb201_train_times.py": "8f9b9835fc16417dc7b9a5010bdf3205ab0807c1b49511718272d51bddd5f0ff",
+    "v5/tools/run_confirmatory.py": "b76c9637653c6cfe5282fc08bcd4e1c51e62a529652c8bef17b66e81b7513d23"
+  },
+  "config_path": "v5/configs/confirmatory_v5.json",
+  "confirmatory": true,
+  "data_and_cache_sha256": {
+    "eda_results/nb201_full_accuracy_by_arch.csv": "81a76a843edf7405d04003ef4812767505fbe47b4775da02d2f9f81ee791b143",
+    "v4_runs/gate01/nb101_cifar10_108/features.npz": "31bc445db57cdd8d3fa32712d46ddbded58acc23fbfc76f122cecbec76a89555",
+    "v4_runs/gate01/nb101_cifar10_36/features.npz": "c42e0aa2afd8af6e7338211ae5e15b76b5c4f150990fdba03ab96f6204805c97",
+    "v4_runs/gate01/nb201_cifar100_12/features.npz": "af3bdebc575ae6d88558706b6f17ecbcfc729a0f6a0351393a3a44ea2b5a6993",
+    "v4_runs/gate01/nb201_cifar100_200/features.npz": "ab27dc9747ab51761410c51f13292e6ec9e3346e59f9c638756672939bdddbab",
+    "v4_runs/gate01/nb201_imagenet16_120_12/features.npz": "e4ad32ab1c890b961cbbee36c4058fbda2ded712bda4f2d3615699b256cfba0e",
+    "v4_runs/gate01/nb201_imagenet16_120_200/features.npz": "76027ca620584c8c5751a95334655f7deefb2f4eb4c475e7ca41fd7109a84b7c",
+    "v5_runs/cache/nb101_report_only_test.npz": "8e6b52b4582e28382247cc1235a068058a331ab5ea0600c1d04f13fa869c15ec",
+    "v5_runs/cache/nb101_train_times.npz": "fcc89a42786fd8dd86f45a2f9ebde75e5e999e757b3e93a1d9c4f5a1ffe70c18",
+    "v5_runs/cache/nb201_train_times.npz": "c38e0eb83fde7cb9efb3e6f44df5e0133e7d9425a8e28f929c622f47c82ac924",
+    "v5_runs/pilot_exploratory/pilot_summary.json": "c540ec65612d8addd335ec2dadc47d814402b6907b8f1fd7dda0438e8ed08b26"
+  },
+  "environment": {
+    "numpy": "1.21.6",
+    "pandas": "1.3.5",
+    "python": "3.7.9",
+    "scipy": "1.7.3",
+    "sklearn": "1.0.2",
+    "tensorflow": "1.15.0"
+  },
+  "git_head": "493a73024ff5f86862cc99c757a80a454ef46a13",
+  "phase": "confirmatory_preregistration_lock",
+  "schema_version": "1.0",
+  "seed_range": {
+    "count": 180,
+    "end": 20265180,
+    "start": 20265001
+  },
+  "tasks": [
+    "nb201_cifar100",
+    "nb201_imagenet16_120",
+    "nb101_cifar10"
+  ]
+}
