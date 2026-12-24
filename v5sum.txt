@@ -1,0 +1,19 @@
+Cách v5 hoạt động:
+1. tạo pop bao gồm 10 genome ngẫu nhiên, thực hiện 1 vòng chạy evaluation*, sau đó lọc 2 candidate có val 12e** cao nhất, đo 200e* và đưa vào High-Arc, tất cả pop (kể cả High-Arc) vào Low-Arc, gửi pop và Arc (Low + High) 
+2. Lấy candidate pop (10) đi lặp Tournament*** > Crossover > Mutation > D1 (chọn 2 genome chưa từng đánh giá) (TCMD1), sau đó đo 12e*, đưa vào pop và đẩy các genome cũ (giữ tính mới), gửi pop 10 có 6 genome mới và bảng 16 Low-Arc
+3. Nhận pop 10 và Low-Arc (cycle 1 là 16), lặp TCMD1*** để tạo pool D1, sau mỗi bước TCMD1 mà D1 quét có tồn tại trong Low-Arc hay pool thì bỏ, cứ như thế cho đến khi có 24 genome mới hoàn toàn trong pool D1
+4. Nhận 24 genome mới trong pool D1, toàn bộ genome Low-Arc, ép đặc trưng dữ liệu (tùy môi trường), fit ExtraTrees trên Low-Arc (100 cây, mỗi nhánh con phải có 2 mẫu dữ liệu trở lên), chọn genome có UCB của ExtraTrees trong pool D1 cao nhất và random 1 cái trong đống genome mới (24 - 1) còn lại
+5. Lấy 2 genome mới chọn bằng ExtraTrees, đem so với e12* lấy val, ghi lại vào Low-Arc, đẩy vào pop, lặp mục 3, 4, 5 7 lần**** cho đến khi Low-Arc đủ 14 mạng mới (mỗi lần sẽ cho ra 2 mạng mới)
+6. Xếp lại Low-Arc, trừ các mạng có trong High-Arc (vì High-Arc chứa trong Low-Arc), lấy 2 mạng có val e12** cao nhất đo e200*, lưu vào High-Arc, lặp lại mục 3 cho cycle mới
+7. Sau khi lặp đủ 25 cycle (xây lại ExtraTrees mỗi 2 batch sau mục 3 (1 cycle = 7 batch, 2 genome mới mỗi batch)), làm 1 lần mục 6 để High-Arc có 54 genome e200, chọn genome có val_obs_200e cao nhất (trong Arc-High), sau đó lấy GT trung bình 200e (trung bình 2-3 trials)* và test accuracy (từ csv) để thống kê
+
+
+Câu hỏi:
+1. genome mới trong pool D1 này không nằm trong Low-Arc đúng không
+2. phần chú thích * này cũng tương tự như việc mình gọi nb201 api đúng không
+3. các thông số trong seed này có thể thay đổi được không, và có cái nào ràng buộc nhau không
+
+*: sử dụng nb201 api, nhưng do không đủ RAM nên tách thành các file npz trong v4_runs/gate01 và nạp 1 lần
+**: lấy trong Low-Arc (val_acc từ các lần eval trước đó)
+***: lấy trong pop
+****: với cycle 1 là 4 lần vì đã dành 3 lần cho mục 2, ở cycle 2 về sau sẽ lặp đủ 7 lần, không warmup lại

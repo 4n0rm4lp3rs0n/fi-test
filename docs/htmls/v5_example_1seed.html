@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ví dụ Thực tế 1 Seed V5 (SEED = 99901) — Input, Params & Output từng bước</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: { 950: '#020617' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .bg-blueprint {
+      background-color: #020617;
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.09), transparent 60%);
+      background-size: 32px 32px, 32px 32px, 100% 100%;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.80);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.5);
+    }
+    .handoff-line {
+      background: linear-gradient(180deg, rgba(56,189,248,0.6), rgba(52,211,153,0.6));
+    }
+    @keyframes pulseFlow {
+      0%, 100% { opacity: 0.45; transform: translateY(0px); }
+      50% { opacity: 1; transform: translateY(3px); }
+    }
+    .flow-arrow { animation: pulseFlow 1.8s ease-in-out infinite; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="bg-blueprint text-slate-100 font-sans min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-sky-500/20 border border-emerald-500/35 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Ví Dụ Thực Tế 1 Seed V5 (<code class="font-mono text-sky-300">v5b_struct_low</code>)</h1>
+              <span class="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Trace Thật • SEED 99901</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Trích xuất bit-exact từ <span class="font-mono text-slate-300">run_algorithm(space, "v5b_struct_low", seed=99901)</span> trên <span class="font-mono text-sky-300">nb201_cifar100</span> (12e → 200e)</p>
+          </div>
+        </div>
+
+        <!-- 2-PAGE NAVIGATION -->
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="v5_pipeline_1seed.html" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white flex items-center gap-2 transition">
+            <span>← Trang 1 • Sơ đồ Pipeline</span>
+          </a>
+          <span class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500/15 border border-sky-500/40 text-sky-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            <span>Trang 2 • Ví dụ 1 Seed (Input → Output)</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- STEP JUMP BAR -->
+      <div class="pt-3 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-2">
+        <div id="step-nav" class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+          <a href="#overview" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Tổng quan I/O & Params</a>
+          <a href="#concepts" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition">★ 4 Điểm Dễ Nhầm (Q&amp;A)</a>
+          <a href="#step-0" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-emerald-300 border border-emerald-500/30 transition">B0 • Khởi tạo</a>
+          <a href="#step-1" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">B1 • Warm-up</a>
+          <a href="#step-2" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-sky-500/30 transition">B2 • Pool D1 (24)</a>
+          <a href="#step-3" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/30 transition">B3 • Struct & UCB</a>
+          <a href="#step-4" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-sky-500/30 transition">B4 • Đo E_low & Pop</a>
+          <a href="#step-5" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-emerald-300 border border-emerald-500/30 transition">B5 • Đôn E_high</a>
+          <a href="#step-6" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-violet-300 border border-violet-500/30 transition">B6 • Tail-Fill & Output</a>
+        </div>
+        <div class="text-[11px] font-mono text-slate-400">
+          Ngân sách dùng: <span class="text-emerald-400 font-semibold">15.120 / 15.200e</span> • Đỉnh thật: <span class="text-sky-300 font-semibold">0.73087</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1520px] w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+    <!-- =================================================================== -->
+    <!-- PHẦN 1: GLOBAL INPUT, PARAMS, FINAL OUTPUT                           -->
+    <!-- =================================================================== -->
+    <section id="overview" class="space-y-4 scroll-mt-32">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-widest text-sky-400">Phần 1 • Hợp đồng Đầu vào / Tham số / Đầu ra</span>
+          <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Toàn cảnh lời gọi <code class="font-mono text-sky-300 text-base">run_algorithm(space, "v5b_struct_low", seed=99901, config=cfg)</code></h2>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- INPUT CARD -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-3.5 border-sky-500/30">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 text-[11px] font-mono font-semibold rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">📥 INPUT ĐẦU VÀO</span>
+            <span class="text-[11px] font-mono text-slate-400">v5/src/data.py</span>
+          </div>
+          <h3 class="text-base font-semibold text-white">Đối tượng <code class="font-mono text-sky-300">SearchSpaceData</code> + <code class="font-mono text-sky-300">seed</code></h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Chứa toàn bộ không gian tìm kiếm sạch đã nạp vào RAM (không cần <code>torch.load</code>) và bị khóa cứng tường lửa <strong class="text-emerald-300">không chứa bất kỳ cột test nào</strong>.
+          </p>
+          <pre class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-sky-300 overflow-x-auto leading-relaxed"><code>{
+  "task_id": "nb201_cifar100",
+  "benchmark": "nb201",
+  "seed": 99901,
+  "branch": "v5b_struct_low",
+  "e_low": 12,
+  "e_high": 200,
+  "n_archs": 15625,
+  "raw": "int16 (15625, 30)  // 6 cạnh × 5 op",
+  "struct": "float32 (15625, 19) // struct_active",
+  "dedup_keys": "15.625 arch_string chuẩn",
+  "val_trials_low": "(15625, 1)  // 12e",
+  "val_trials_high": "(15625, 3) // 200e",
+  "has_test_column": false
+}</code></pre>
+        </div>
+
+        <!-- PARAMS CARD -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-3.5 border-amber-500/30">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 text-[11px] font-mono font-semibold rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">⚙️ PARAMS (ĐÓNG BĂNG)</span>
+            <span class="text-[11px] font-mono text-slate-400">AlgorithmConfig</span>
+          </div>
+          <h3 class="text-base font-semibold text-white">Siêu tham số khóa cứng V5 Confirmatory</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Khóa nguyên vẹn trong <span class="font-mono text-slate-200">confirmatory_v5.json</span> trước khi chạy 180 seed. Với NB101 chỉ đổi 2 số theo benchmark: <span class="font-mono text-amber-300">l_low=6</span> và <span class="font-mono text-amber-300">e_low=36, e_high=108</span>.
+          </p>
+          <pre class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-amber-200 overflow-x-auto leading-relaxed"><code>{
+  "budget_multiplier": 76,   // max_epochs = 15.200
+  "n_init": 10,              // 10 mạng khởi tạo chung
+  "k_init": 2,               // đôn ngay 2 mạng E_high
+  "pop_size": 10,            // quần thể Aging FIFO
+  "tournament_size": 3,      // chọn cha mẹ đấu loại
+  "mutation_rate": 0.05,     // xác suất đột biến cạnh
+  "pool_size": 24,           // M = 24 con D1 mới/batch
+  "batch_size": 2,           // B = 2 (1 UCB + 1 Rand)
+  "n_warmup": 16,            // >= 16 mẫu mới bật ET
+  "beta": 0.5,               // UCB = mu + 0.5 * std
+  "v5c_low_model_type": "et",// ExtraTrees (100 cây)
+  "min_samples_leaf": 2,     // n_jobs = 1
+  "v5c_low_refit_batches": 2,// refit sau mỗi 4 mẫu low
+  "l_low_nb201": 14,         // 14L + 2H = 568e / vòng
+  "k_prom": 2,               // đôn 2 mạng E_high/vòng
+  "use_cf": false            // tắt Cross-Fidelity f_high
+}</code></pre>
+        </div>
+
+        <!-- OUTPUT CARD -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col gap-3.5 border-emerald-500/30">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 text-[11px] font-mono font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">📤 OUTPUT ĐẦU RA</span>
+            <span class="text-[11px] font-mono text-slate-400">RunResult + stats.py</span>
+          </div>
+          <h3 class="text-base font-semibold text-white">Kết quả trả về cho <code class="font-mono text-emerald-300">SEED = 99901</code></h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Thuật toán trả về đối tượng <code class="font-mono text-emerald-300">RunResult</code> (nhật ký 414 lần đo + mạng thắng cuộc chọn bằng <code>val_obs_high</code>). Sau đó <code class="font-mono text-violet-300">stats.py</code> mới tra <code>val_true_200e</code> &amp; nhãn test hậu kiểm.
+          </p>
+          <pre class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-emerald-300 overflow-x-auto leading-relaxed"><code>{
+  "selected_idx": 2053,
+  "selected_hash": "|nor_conv_3x3~0|+|nor_conv_3x3~0|none~1|+|skip_connect~0|nor_conv_1x1~1|nor_conv_3x3~2|",
+  "selected_struct_19d": [1,1,1,3,0, 1,1,1, 3,2, 1,1,3, 3,1,1, 1,1,3],
+  "budget_epochs_used": "15120 / 15200",
+  "evals_count": "360 low (12e) + 54 high (200e)",
+  "val_obs_high_selected": 0.7346,
+  "// --- Post-hoc stats.py (ẩn khi search) ---": "",
+  "final_true_val_200e": 0.73087,
+  "baseline_d1_same_seed": 0.73020,
+  "auac_epoch": 0.71952,
+  "confirmed_high_auac": 0.70587
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHẦN 1B: 4 ĐIỂM CỐT LÕI DỄ HIỂU NHẦM (Q&A)                         -->
+    <!-- =================================================================== -->
+    <section id="concepts" class="space-y-4 scroll-mt-32">
+      <div>
+        <span class="text-[11px] font-mono uppercase tracking-widest text-rose-400">Phần 1B • Cơ Chế Cốt Lõi &amp; Giải Ngộ Nhận</span>
+        <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">4 Điểm Quan Trọng Cần Nắm Chính Xác Khi Đọc Trace V5</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Card 1: 3 Kho dữ liệu -->
+        <div class="glass-card rounded-2xl p-5 border-emerald-500/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono font-bold text-emerald-300">1. Phân biệt 3 kho: pop vs Archive vs D1</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Kiến trúc dữ liệu</span>
+          </div>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
+            <li><strong class="text-white"><code>pop</code> (Hàng đợi FIFO đúng 10 slot):</strong> CHỈ dùng làm <em>bể chọn cha mẹ</em> cho Tournament → Crossover → Mutation. Đẩy cá thể cũ ra không phải vì "đã có điểm rồi", mà để chống 1 mạng cũ ăn may nhiễu dương thống trị mãi (nó <strong>vẫn còn nguyên trong Archive</strong>).</li>
+            <li><strong class="text-white"><code>Low-Archive</code> &amp; <code>High-Archive</code>:</strong> mới là <strong>kho lưu trữ dữ liệu toàn cục</strong> (<code>Low-Archive</code> chứa <em>TẤT CẢ</em> mạng đã đo 12e — khởi đầu là đủ cả 10 mạng, tăng dần tới 360; <code>High-Archive</code> chứa các mạng đã đo 200e, tăng dần tới 54).</li>
+            <li><strong class="text-white"><code>seen_dedup</code> (D1):</strong> chỉ là tập <code>Set</code> chứa khóa định danh (<code>arch_string</code> NB201 / <code>Canonical Hash</code> NB101) để lọc trùng O(1).</li>
+          </ul>
+        </div>
+
+        <!-- Card 2: val_obs vs val_true -->
+        <div class="glass-card rounded-2xl p-5 border-sky-500/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono font-bold text-sky-300">2. <code>val_obs_200e</code> lấy ở đâu? Khác gì <code>val_true_200e</code>?</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">Ví dụ thật idx=2053</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            <strong class="text-rose-300">Lưu ý:</strong> <code>val_obs_200e</code> <strong>KHÔNG</strong> phải dự đoán từ ExtraTrees! ExtraTrees chỉ dự đoán 12e để lọc pool. Mọi mạng vào <code>High-Archive</code> đều <strong>đã được đo thật 200e</strong> (trừ thật 200 epochs) ngay tại Cổng Nâng Cấp.
+          </p>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono space-y-1">
+            <div class="text-slate-400">Mạng thắng cuộc <span class="text-white">idx=2053</span> có 3 lần train thật trong NB201:</div>
+            <div class="text-sky-300">val_trials_high[2053] = [0.7274, <span class="text-emerald-300 font-bold underline">0.7346</span>, 0.7306]</div>
+            <div class="text-emerald-300">• val_obs_200e  = 0.7346  ← 1 trial rút qua CRN (thuật toán thấy)</div>
+            <div class="text-violet-300">• val_true_200e = 0.73087 ← trung bình 3 trials (chỉ dùng hậu kiểm)</div>
+          </div>
+        </div>
+
+        <!-- Card 3: ExtraTrees vs RF & Explore 1/23 -->
+        <div class="glass-card rounded-2xl p-5 border-amber-500/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono font-bold text-amber-300">3. Tại sao chọn ExtraTrees? Và Explore bốc ở đâu?</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Tầng 0 Surrogate</span>
+          </div>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
+            <li><strong class="text-white">Tại sao dùng ExtraTrees thay RF?</strong> Benchmark Stage 0 cho thấy <code>ExtraTrees</code> <strong>nhanh hơn ~28%</strong> trên CPU (35–56 ms vs 48–76 ms) nhờ chọn ngưỡng chia ngẫu nhiên, đồng thời đạt Spearman ngang/nhỉnh trên <code>struct_active</code> (0,71→0,90) và cho độ lệch chuẩn <code>σ</code> tốt hơn cho UCB.</li>
+            <li><strong class="text-white">Suất Explore bốc ngẫu nhiên ở đâu?</strong> Bốc ngẫu nhiên <strong>1 mạng trong 23 mạng còn lại CỦA POOL (<code>24 - 1 = 23</code>)</strong> — <strong class="text-rose-300">tuyệt đối KHÔNG</strong> bốc trong 16 mạng <code>Low-Archive</code> (vì 16 mạng đó đã đánh giá rồi!).</li>
+          </ul>
+        </div>
+
+        <!-- Card 4: Refit mỗi 2 batch trong 1 cycle -->
+        <div class="glass-card rounded-2xl p-5 border-violet-500/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono font-bold text-violet-300">4. "Refit mỗi 2 batch" khác gì "refit mỗi cycle"?</span>
+            <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">7 batch / cycle</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Trên NB201, <strong>1 cycle gồm 7 batch</strong> (<code>14</code> mạng 12e ÷ <code>2</code> mạng/batch). Nếu fit mọi batch thì tốn 7 lần/cycle; nếu chỉ fit 1 lần/cycle thì mô hình bị cũ suốt 14 mạng mới. Vì thế V5 refit mỗi <strong>2 batch</strong> (<code>batch_idx % 2 == 0</code>), tức cập nhật <strong>3–4 lần bên trong mỗi cycle</strong>:
+          </p>
+          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-violet-200 overflow-x-auto">
+            Batch #4 (n=16): <span class="text-emerald-300">FIT</span> → Batch #5 (n=18): <span class="text-slate-400">Dùng lại</span> → Batch #6 (n=20): <span class="text-emerald-300">REFIT</span> → Batch #7 (n=22): <span class="text-slate-400">Dùng lại</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHẦN 2: DÒNG CHẢY INPUT -> XỬ LÝ -> OUTPUT QUA TỪNG BƯỚC            -->
+    <!-- =================================================================== -->
+    <section class="space-y-4">
+      <div>
+        <span class="text-[11px] font-mono uppercase tracking-widest text-emerald-400">Phần 2 • Bóc tách Dữ liệu Thực tế Từng Bước (Handoff Chain)</span>
+        <h2 class="text-lg sm:text-xl font-bold text-white mt-0.5">Cách từng bước nhận Input, xử lý và bàn giao Output sang bước kế tiếp</h2>
+      </div>
+
+      <div id="steps-container" class="space-y-0"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800/80 bg-slate-950/70 py-4 px-4 sm:px-6 text-center text-xs text-slate-400">
+    Toàn bộ giá trị (arch string, vector 19d, μ/σ/UCB, val_obs, val_true, cum_epochs) trên trang này được chạy thực tế từ <span class="font-mono text-slate-300">v5/src/algorithms.py</span> với <span class="font-mono text-sky-300">DEMO_SEED = 99901</span> (độc lập hoàn toàn khỏi dải Pilot &amp; Confirmatory).
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DỮ LIỆU TRACE THẬT 100% TỪ SEED = 99901 (nb201_cifar100, v5b_struct_low)
+    // =========================================================================
+    const STEPS_DATA = [
+      {
+        id: "step-0",
+        num: "BƯỚC 0",
+        badge: "steps 0 → 11 • 520 epochs",
+        tone: "emerald",
+        title: "Khởi Tạo Chung 10 Mạng (E_low) & Đôn Ngay 2 Mạng Đầu Lên E_high",
+        func: "init_common(space, 99901, 10) → evaluate('low') × 10 → promote_candidates(2, use_cf=False)",
+        inputFrom: "Nhận trực tiếp từ lời gọi run_algorithm()",
+        inputItems: [
+          "space: SearchSpaceData('nb201_cifar100', n_archs=15.625)",
+          "seed = 99901 → sinh danh sách 10 chỉ số kiến trúc duy nhất",
+          "budget.remaining_epochs = 15.200 epochs"
+        ],
+        processDesc: "Đánh giá TẤT CẢ 10 mạng khởi tạo ở 12e bằng hàm băm CRN tất định space.observe(idx, 'low', 99901). Cả 10 mạng (không phải chỉ vài mạng yếu) đều được ghi vào Low-Archive lẫn quần thể pop (hàng đợi FIFO 10 slot). Sau đó chọn top 2 mạng có val_obs_12e cao nhất (step 0: 0.5036 và step 4: 0.4998) đem ĐO THẬT thêm ở 200e để lưu vào High-Archive.",
+        outputTo: "Bàn giao cho Bước 1 (Warm-up GA)",
+        outputItems: [
+          "pop: 10 PopMember (step 0..9) kèm điểm val_obs_12e",
+          "Low-Archive: 10 mạng • seen_dedup['low']: 10 arch_string",
+          "High-Archive: 2 mạng (step 10: 0.6752, step 11: 0.7002 ★ đỉnh tạm)",
+          "budget_used = 10×12 + 2×200 = 520 / 15.200 epochs"
+        ],
+        tableTitle: "Dữ liệu thật 10 mạng khởi tạo (12e) + 2 mạng được đôn lên 200e (steps 0..11)",
+        tableHeaders: ["Step", "Fidelity", "Tích lũy", "val_obs (GA thấy)", "val_true_200e (ẩn)", "Kiến trúc (arch_string)", "Ghi chú"],
+        tableRows: [
+          ["0", "low (12e)", "12e", "0.5036", "0.6739", "|none~0|+|skip~0|skip~1|+|conv1~0|skip~1|conv3~2|", "Top #1 12e → Đôn ở step 10"],
+          ["1", "low (12e)", "24e", "0.2858", "0.5443", "|skip~0|+|conv3~0|none~1|+|skip~0|skip~1|none~2|", "Lưu Low-Archive & pop"],
+          ["2", "low (12e)", "36e", "0.3500", "0.6403", "|none~0|+|conv3~0|pool~1|+|none~0|skip~1|conv1~2|", "Lưu Low-Archive & pop"],
+          ["3", "low (12e)", "48e", "0.2964", "0.4717", "|pool~0|+|none~0|none~1|+|pool~0|none~1|pool~2|", "Lưu Low-Archive & pop"],
+          ["4", "low (12e)", "60e", "0.4998", "0.6883", "|conv3~0|+|skip~0|none~1|+|conv1~0|conv3~1|none~2|", "Top #2 12e → Đôn ở step 11"],
+          ["5", "low (12e)", "72e", "0.4864", "0.7058", "|conv3~0|+|conv3~0|conv1~1|+|conv1~0|pool~1|conv3~2|", "Top #3 12e (sẽ đôn ở Chu kỳ 1)"],
+          ["6..9", "low (12e)", "84→120e", "0.2110..0.4438", "0.3936..0.6528", "4 kiến trúc khởi tạo còn lại (step 6, 7, 8, 9)", "Đủ 10 mạng khởi tạo"],
+          ["10", "high (200e)", "320e", "0.6752", "0.6739", "|none~0|+|skip~0|skip~1|+|conv1~0|skip~1|conv3~2|", "★ Đỉnh xác nhận #1 (k_init)", "highlight-sky"],
+          ["11", "high (200e)", "520e", "0.7002", "0.6883", "|conv3~0|+|skip~0|none~1|+|conv1~0|conv3~1|none~2|", "★ Đỉnh xác nhận #2 (k_init)", "highlight-emerald"]
+        ],
+        handoffLabel: "Bàn giao pop(10) + Low-Archive(10) + High-Archive(2) + budget=520e → Bước 1"
+      },
+      {
+        id: "step-1",
+        num: "BƯỚC 1",
+        badge: "Chu kỳ 1 • Batch 1..3 (steps 12 → 17) • Warm-up",
+        tone: "slate",
+        title: "Chạy 3 Batch Warm-up Thuần D1 (Tích Lũy Đủ 16 Mẫu Cho Surrogate)",
+        func: "run_low_ga_batch(2, use_surrogate=True) → len(Low-Archive) < n_warmup(16) → chọn pool[:2]",
+        inputFrom: "Nhận từ Bước 0",
+        inputItems: [
+          "pop: 10 cá thể ban đầu (step 0..9)",
+          "Low-Archive: 10 mẫu (chưa đạt ngưỡng n_warmup = 16)",
+          "seen_dedup['low']: 10 arch_string đã đo"
+        ],
+        processDesc: "Trong 3 batch đầu tiên của Chu kỳ 1 (n_archive = 10, 12, 14 < 16), GA chọn cha mẹ từ pop (10 slot — KHÔNG lấy từ Low-Archive), chạy TCMD1 sinh pool 24 con mới nhưng CHƯA bật ExtraTrees mà lấy thẳng 2 con đầu pool[:2] đo 12e. Đẩy 2 con mới vào cuối pop và xóa 2 con già nhất (Aging FIFO để tránh cá thể cũ ăn may thống trị mãi — con bị đẩy khỏi pop vẫn nằm nguyên trong Low-Archive).",
+        outputTo: "Bàn giao cho Bước 2 (Batch #4 — lần đầu bật Surrogate)",
+        outputItems: [
+          "Low-Archive đạt đúng 16 mẫu (đủ điều kiện >= n_warmup = 16!)",
+          "pop đã trượt Aging FIFO: xóa 6 mạng già nhất (step 0..5), giữ 10 mạng mới nhất (step 6..9 & 12..17)",
+          "budget_used = 520 + 6×12 = 592 epochs (đã xong 6 / 14 mạng low của Chu kỳ 1)"
+        ],
+        tableTitle: "6 mạng được đánh giá trong 3 batch warm-up (steps 12..17)",
+        tableHeaders: ["Step", "Batch", "n_archive trước đo", "val_obs_12e", "val_true_200e (ẩn)", "Tác động lên Quần thể Aging (pop_size=10)"],
+        tableRows: [
+          ["12–13", "Batch #1", "10 < 16 (Warm-up)", "0.3092, 0.4752", "0.6324, 0.7058", "Đẩy step 12, 13 vào cuối pop → xóa step 0, 1"],
+          ["14–15", "Batch #2", "12 < 16 (Warm-up)", "0.4414, 0.4700", "0.6539, 0.6872", "Đẩy step 14, 15 vào cuối pop → xóa step 2, 3"],
+          ["16–17", "Batch #3", "14 < 16 (Warm-up)", "0.3052, 0.4788", "0.4743, 0.6863", "Đẩy step 16, 17 vào cuối pop → xóa step 4, 5 • Đạt 16 mẫu!", "highlight-emerald"]
+        ],
+        handoffLabel: "Low-Archive đạt 16 mẫu (>= n_warmup) + pop(10) đã cập nhật → Bước 2"
+      },
+      {
+        id: "step-2",
+        num: "BƯỚC 2",
+        badge: "Chu kỳ 1 • Batch #4 (trước step 18) • 0 Epoch",
+        tone: "sky",
+        title: "Sinh Pool 24 Ứng Viên Con Mới Bằng GA + Khử Trùng D1",
+        func: "ops.generate_d1_pool(pop, seen_dedup['low'], pool_size=24, k=3, mut=0.05)",
+        inputFrom: "Nhận từ Bước 1 (hoặc từ Bước 4 ở các batch sau)",
+        inputItems: [
+          "pop: 10 cá thể mới nhất (step 6..9 & 12..17) kèm val_obs_12e",
+          "seen_dedup['low']: tập 16 arch_string đã từng đánh giá ở 12e",
+          "rng: luồng random độc lập (seed + 1000003)"
+        ],
+        processDesc: "Lặp lại thao tác sinh con: (1) Bốc 2 cha mẹ bằng Tournament k=3 theo val_obs_12e; (2) Lai ghép 1 điểm cắt ngẫu nhiên trong 1..5 trên 6 cạnh NB201; (3) Đột biến từng cạnh với xác suất 5%; (4) Kiểm tra D1: nếu con đã nằm trong seen_dedup['low'] hoặc đã có trong pool hiện tại thì loại bỏ. Dừng ngay khi gom đủ 24 ứng viên mới tinh.",
+        outputTo: "Bàn giao cho Bước 3 (Trích đặc trưng Struct & chấm điểm Surrogate)",
+        outputItems: [
+          "pool: danh sách đúng 24 đối tượng Candidate (idx, arch_hash, dedup_key, genome)",
+          "Đảm bảo 100% khác biệt nhau và chưa từng xuất hiện trong 16 mạng cũ",
+          "Chi phí epoch = 0 (chạy thuần CPU trong ~0,5 ms)"
+        ],
+        codeTitle: "Ví dụ minh họa dữ liệu Output của pool[0..23] tại step 18 (trích 3 ứng viên thật)",
+        codeBlock: `pool[16] = Candidate(idx=..., arch="|skip_connect~0|+|nor_conv_3x3~0|nor_conv_1x1~1|+|avg_pool_3x3~0|avg_pool_3x3~1|nor_conv_1x1~2|")
+pool[ 1] = Candidate(idx=..., arch="|nor_conv_3x3~0|+|none~0|nor_conv_1x1~1|+|nor_conv_1x1~0|avg_pool_3x3~1|nor_conv_1x1~2|")
+pool[21] = Candidate(idx=..., arch="|nor_conv_3x3~0|+|nor_conv_3x3~0|nor_conv_1x1~1|+|nor_conv_1x1~0|nor_conv_3x3~1|nor_conv_1x1~2|")
+... (tổng cộng 24 ứng viên mới tinh 100% chưa có trong Low-Archive)` ,
+        handoffLabel: "Chuyển danh sách pool (24 Candidate mới) → Bước 3"
+      },
+      {
+        id: "step-3",
+        num: "BƯỚC 3",
+        badge: "Chu kỳ 1 • Batch #4 (tại step 18) • Tầng 0 Surrogate",
+        tone: "amber",
+        title: "Trích 19 Đặc Trưng Struct, Fit ExtraTrees Online & Chọn Lô Lai (1 UCB + 1 Explore)",
+        func: "OnlineEnsembleSurrogate('et', 100).fit(X_16x19, y_16) → score_ucb(X_24x19, β=0.5) → _select_hybrid_batch()",
+        inputFrom: "Nhận từ Bước 2 (pool 24 con) + Low-Archive (16 mạng đã đo)",
+        inputItems: [
+          "X_train = space.struct[tr_indices]  → ma trận (16 × 19) struct_active",
+          "y_train = val_obs_12e của 16 mạng   → vector (16,)",
+          "X_pool  = space.struct[pool_indices] → ma trận (24 × 19) của 24 ứng viên mới"
+        ],
+        processDesc: "Vì batch_idx = 0 (chia hết cho refit=2), huấn luyện mới ExtraTreesRegressor (100 cây — nhanh hơn RF ~28%) trên 16 cặp (struct_19d, val_obs_12e) từ Low-Archive. Chấm UCB = μ + 0,5·σ cho 24 con mới trong pool. Cuối cùng _select_hybrid_batch chọn: Suất #1 = argmax(UCB) là slot 16; Suất #2 = bốc ngẫu nhiên 1 trong 23 con còn lại CỦA POOL (24 - 1 = 23, TUYỆT ĐỐI không bốc trong 16 con Low-Archive đã đánh giá!).",
+        outputTo: "Bàn giao cho Bước 4 (Đánh giá thật ở E_low = 12e)",
+        outputItems: [
+          "chosen = [pool[16], pool[1]] (đúng batch_size = 2 ứng viên)",
+          "surrogate_cache['model'] lưu lại để tái sử dụng cho Batch #5 (chỉ refit mỗi 2 batch)",
+          "22 ứng viên còn lại (đặc biệt nhóm đáy UCB ~0.305) bị loại mà không tốn 1 epoch nào!"
+        ],
+        tableTitle: "Bảng chấm điểm UCB thật của ExtraTrees tại step 18 (trích Top 5 & Bottom 2 trong 24 ứng viên)",
+        tableHeaders: ["Hạng UCB", "Slot", "μ (100 cây)", "σ (bất định)", "UCB = μ+0.5σ", "Vector struct 19d (5 op sống + paths + depth...)", "Quyết định"],
+        tableRows: [
+          ["#1", "slot 16", "0.4610", "0.0544", "0.4883", "[0,1,2,1,2,  1,1,1,  4,3,  1,2,3,  3,2,1,  2,2,4]", "✓ CHỌN #1 (Argmax UCB)", "highlight-amber"],
+          ["#2", "slot 1",  "0.4697", "0.0279", "0.4837", "[1,0,3,1,1,  1,1,1,  3,3,  1,1,3,  2,2,1,  2,1,3]", "✓ CHỌN #2 (Explore ngẫu nhiên)", "highlight-sky"],
+          ["#3", "slot 21", "0.4814", "0.0037", "0.4833", "[0,0,3,3,0,  1,1,1,  4,3,  1,2,3,  3,2,1,  2,2,4]", "Bỏ qua (không tốn epoch)"],
+          ["#4", "slot 20", "0.4814", "0.0037", "0.4833", "[0,0,4,2,0,  1,1,1,  4,3,  1,2,3,  3,2,1,  2,2,4]", "Bỏ qua (không tốn epoch)"],
+          ["#5", "slot 12", "0.4682", "0.0294", "0.4829", "[3,0,2,1,0,  0,1,1,  2,2,  0,1,2,  2,0,1,  0,1,2]", "Bỏ qua (cạnh chết đã prune)"],
+          ["#23", "slot 13", "0.3460", "0.0322", "0.3621", "Mạng ít conv3 / nhiều skip & pool yếu", "✗ Loại (UCB thấp)"],
+          ["#24", "slot 23", "0.3048", "0.0005", "0.3051", "Mạng nhiều cạnh chết (val_true_200e thật = 0.4719!)", "✗ Loại gọn (tránh lãng phí!)"]
+        ],
+        handoffLabel: "Bàn giao lô 2 ứng viên chosen = [pool[16], pool[1]] → Bước 4"
+      },
+      {
+        id: "step-4",
+        num: "BƯỚC 4",
+        badge: "Chu kỳ 1 • steps 18 → 25 • Hoàn tất 14 mạng E_low",
+        tone: "sky",
+        title: "Đo Thật Ở E_low (12e), Cập Nhật Low-Archive & Trượt Quần Thể Aging",
+        func: "evaluate(cand, 'low') → push_aging(cand, val_obs) → lặp tới khi đủ l_low = 14 mạng",
+        inputFrom: "Nhận lô chosen = [pool[16], pool[1]] từ Bước 3",
+        inputItems: [
+          "cand_1 = pool[16] (suất UCB cao nhất)",
+          "cand_2 = pool[1]  (suất Explore ngẫu nhiên)",
+          "budget_used trước batch = 592 epochs"
+        ],
+        processDesc: "Đánh giá thật cả 2 ứng viên ở 12e: slot 16 đạt val_obs_12e = 0.3764 (step 18) và slot 1 đạt val_obs_12e = 0.4286 (step 19). Cộng 24 epochs vào BudgetAccountant, ghi vào Low-Archive và đẩy vào pop (xóa 2 con già nhất). Lặp lại Bước 2 → 3 → 4 thêm 3 batch nữa (tổng đủ l_low = 14 mạng mới của Chu kỳ 1; các chu kỳ sau Low-Archive tiếp tục tăng lên 38, 52, ..., 360). ExtraTrees được refit sau mỗi 2 batch (batch_idx chẵn → 3–4 lần/cycle).",
+        outputTo: "Bàn giao cho Bước 5 (Pha 2: Cổng Nâng Cấp E_high) & vòng lặp phản hồi về Bước 2/3",
+        outputItems: [
+          "Kết thúc Pha 1 Chu kỳ 1 (step 25): Low-Archive tích lũy được 24 mạng duy nhất (10 init + 14 chu kỳ 1)",
+          "High-Archive hiện có 2 mạng → còn 22 mạng trong Low-Archive chưa từng đo 200e",
+          "budget_used = 520 + 14×12 = 688 / 15.200 epochs"
+        ],
+        codeTitle: "Trạng thái cập nhật sau Batch #4 (steps 18..19) và cuối Pha 1 Chu kỳ 1 (step 25)",
+        codeBlock: `step 18 | low (12e) | cum_e=604 | slot 16 (UCB)     -> val_obs_12e = 0.3764  [Lưu Low-Archive #17, đẩy pop, xóa step 6]
+step 19 | low (12e) | cum_e=616 | slot  1 (Explore) -> val_obs_12e = 0.4286  [Lưu Low-Archive #18, đẩy pop, xóa step 7]
+... (Chạy tiếp Batch #5 [dùng lại ET cũ], Batch #6 [Refit ET trên 20 mẫu], Batch #7 [dùng lại ET]) ...
+step 25 | Xong 14/14 mạng E_low của Chu kỳ 1 | Low-Archive = 24 mạng | cum_e = 688e -> KÍCH HOẠT PHA 2!` ,
+        handoffLabel: "Hoàn tất 14 mạng E_low (Low-Archive = 24, 22 chưa đo E_high) → Bước 5"
+      },
+      {
+        id: "step-5",
+        num: "BƯỚC 5",
+        badge: "Chu kỳ 1 • Pha 2 (steps 26 → 27) • +400 epochs",
+        tone: "emerald",
+        title: "Cổng Nâng Cấp (Promotion Gate): Đôn Top 2 Low-Archive Lên 200e",
+        func: "promote_candidates(k_prom=2, use_cf=False) → evaluate('high') × 2",
+        inputFrom: "Nhận toàn bộ Low-Archive chưa nâng cấp từ Bước 4",
+        inputItems: [
+          "cands = 22 mạng đã có trong Low-Archive nhưng chưa có trong High-Archive",
+          "Điểm xếp hạng: thuần túy val_obs_low (vì use_cf = False theo Parsimony Rule)",
+          "k_prom = 2 • chi phí = 2 × 200 = 400 epochs"
+        ],
+        processDesc: "Lọc toàn bộ Low-Archive TRỪ TẤT CẢ mạng đã nằm trong High-Archive (Chu kỳ 1 trừ 2 mạng → còn 22; Chu kỳ 2 trừ 4 → còn 34; ...; Chu kỳ 25 trừ 50), sắp xếp giảm dần thuần túy theo val_obs_12e. Đem top 2 đi ĐO THẬT 200e (val_obs_200e là điểm thật 1 trial đã trừ 200e, KHÔNG phải từ ExtraTrees) và lưu vào High-Archive (KHÔNG đẩy vào pop). Mạng step 27 đạt 0.7046 phá kỷ lục cũ (0.7002)! Còn đủ ngân sách → quay lại Bước 2 mở Chu kỳ 2.",
+        outputTo: "Cập nhật High-Archive (4 mạng) & Quay lại Bước 2 cho Chu kỳ 2 → 25",
+        outputItems: [
+          "step 26 (high #3): val_obs_200e = 0.6818 (val_true = 0.6802)",
+          "step 27 (high #4): val_obs_200e = 0.7046 (val_true = 0.7058) ★ ĐỈNH MỚI!",
+          "budget_used = 1.088 / 15.200e → còn đủ chạy tiếp 24 chu kỳ đầy đủ nữa (tổng 25 chu kỳ)"
+        ],
+        tableTitle: "2 kiến trúc được đôn lên 200e ở cuối Chu kỳ 1 (steps 26..27)",
+        tableHeaders: ["Step", "High #", "Điểm 12e (dùng xếp hạng)", "val_obs_200e", "val_true_200e (ẩn)", "Kiến trúc được nâng cấp", "Trạng thái"],
+        tableRows: [
+          ["26", "High #3", "0.4886 (Hạng #1 chưa đôn)", "0.6818", "0.6802", "|conv3~0|+|conv3~0|conv1~1|+|pool~0|none~1|skip~2|", "Lưu High-Archive"],
+          ["27", "High #4", "0.4864 (Hạng #2 chưa đôn)", "0.7046", "0.7058", "|conv3~0|+|conv3~0|conv1~1|+|conv1~0|pool~1|conv3~2|", "★ PHÁ KỶ LỤC INCUMBENT!", "highlight-emerald"]
+        ],
+        handoffLabel: "Lặp Chu kỳ 2 → Chu kỳ 25 (tổng 25 × 568e = 14.200e) cho tới khi còn 480e dư → Bước 6"
+      },
+      {
+        id: "step-6",
+        num: "BƯỚC 6",
+        badge: "Cuối Seed (steps 412 → 413) • Tail-Fill & Hậu Kiểm",
+        tone: "violet",
+        title: "Tail-Fill 2 Suất Cuối, Chốt Nhà Vô Địch & Hậu Kiểm Report-Only",
+        func: "promote_candidates(tail_prom=2) → _select_incumbent_hash() → compute_run_diagnostics()",
+        inputFrom: "Nhận trạng thái sau 25 chu kỳ hoàn chỉnh (cum_e = 14.720 / 15.200e)",
+        inputItems: [
+          "Ngân sách dư: 15.200 - 14.720 = 480 epochs (< cycle_cost 568e nên dừng vòng lặp chính)",
+          "Low-Archive tích lũy: 360 kiến trúc duy nhất • High-Archive hiện có: 52 kiến trúc",
+          "tail_prom = 480 // 200 = 2 suất đo 200e cuối cùng"
+        ],
+        processDesc: "Đôn nốt top 2 mạng chưa đo 200e trong Low-Archive lên đo thật 200e (steps 412..413 → đủ 54 mạng High-Archive, dừng tại 15.120 / 15.200e). Sau đó _select_incumbent_hash chọn mạng có mean(val_obs_high) cao nhất trong 54 mạng đã đo thật (High #47, idx=2053, bốc trúng trial #2 = 0.7346 trong 3 trials thật [0.7274, 0.7346, 0.7306]). Bước hậu kiểm stats.py KHÔNG chạy train lại, mà mở khóa tra val_true_200e = mean(3 trials) = 0.73087 và nhãn test report-only.",
+        outputTo: "HOÀN TẤT 1 SEED — Xuất RunResult & Chỉ số Confirmatory",
+        outputItems: [
+          "Nhà vô địch (High #47, step 378): |nor_conv_3x3~0|+|nor_conv_3x3~0|none~1|+|skip_connect~0|nor_conv_1x1~1|nor_conv_3x3~2|",
+          "Quan sát (val_obs_200e): 0.7346 → Chất lượng thật (val_true_200e): 0.73087 (vượt D1 cùng seed 0.73020)",
+          "Tiến trình Anytime: AUAC = 0.71952 • Confirmed-High AUAC = 0.70587 • Tổng 360L + 54H = 15.120e"
+        ],
+        tableTitle: "Toàn bộ các cột mốc phá đỉnh Incumbent (High #1 → #54) của SEED = 99901",
+        tableHeaders: ["High #", "Step", "Tích lũy Epoch", "Điểm 12e", "val_obs_200e", "val_true_200e (ẩn)", "Sự kiện"],
+        tableRows: [
+          ["High #1",  "10",  "320e",    "0.5036", "0.6752", "0.6739", "★ Đỉnh mới (Khởi tạo k_init)"],
+          ["High #2",  "11",  "520e",    "0.4998", "0.7002", "0.6883", "★ Đỉnh mới (Khởi tạo k_init)"],
+          ["High #4",  "27",  "1.088e",  "0.4864", "0.7046", "0.7058", "★ Đỉnh mới (Chu kỳ 1)"],
+          ["High #7",  "58",  "2.024e",  "0.5452", "0.7168", "0.7168", "★ Đỉnh mới (Chu kỳ 3)"],
+          ["High #27", "218", "7.704e",  "0.6132", "0.7320", "0.7296", "★ Đỉnh mới (Chu kỳ 13 — mới dùng 50% ngân sách!)"],
+          ["High #47", "378", "13.384e", "0.6040", "0.7346", "0.7309", "🏆 NHÀ VÔ ĐỊCH CUỐI CÙNG (selected_hash)", "highlight-emerald"],
+          ["High #53", "412", "14.920e", "0.5954", "0.7046", "0.7076", "Tail-Fill #1 (dùng phần dư 480e)"],
+          ["High #54", "413", "15.120e", "0.5944", "0.7208", "0.7143", "Tail-Fill #2 (chốt ngân sách 15.120 / 15.200e)"]
+        ],
+        handoffLabel: null
+      }
+    ];
+
+    const TONE_STYLES = {
+      emerald: {
+        border: "border-emerald-500/35",
+        badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+        numBg: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+      },
+      sky: {
+        border: "border-sky-500/35",
+        badge: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+        numBg: "bg-sky-500/20 text-sky-300 border-sky-500/40"
+      },
+      amber: {
+        border: "border-amber-500/35",
+        badge: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+        numBg: "bg-amber-500/20 text-amber-300 border-amber-500/40"
+      },
+      violet: {
+        border: "border-violet-500/35",
+        badge: "bg-violet-500/15 text-violet-300 border-violet-500/30",
+        numBg: "bg-violet-500/20 text-violet-300 border-violet-500/40"
+      },
+      slate: {
+        border: "border-slate-600/45",
+        badge: "bg-slate-700/40 text-slate-200 border-slate-600/50",
+        numBg: "bg-slate-800 text-slate-200 border-slate-600"
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const container = document.getElementById("steps-container");
+    container.innerHTML = STEPS_DATA.map((s) => {
+      const t = TONE_STYLES[s.tone] || TONE_STYLES.sky;
+
+      const tableHtml = s.tableRows ? `
+        <div class="mt-4 pt-4 border-t border-slate-800/80">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2.5">${escapeHtml(s.tableTitle)}</div>
+          <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/75">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/90 text-[11px] font-mono text-slate-400">
+                  ${s.tableHeaders.map(h => `<th class="py-2.5 px-3 font-medium whitespace-nowrap">${escapeHtml(h)}</th>`).join("")}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60 font-mono text-[11px]">
+                ${s.tableRows.map(row => {
+                  const last = row[row.length - 1];
+                  const hasHighlight = typeof last === "string" && last.startsWith("highlight-");
+                  const cells = hasHighlight ? row.slice(0, -1) : row;
+                  let rowCls = "hover:bg-slate-900/60 text-slate-300";
+                  if (last === "highlight-emerald") rowCls = "bg-emerald-500/10 text-emerald-200 font-medium";
+                  else if (last === "highlight-amber") rowCls = "bg-amber-500/10 text-amber-200 font-medium";
+                  else if (last === "highlight-sky") rowCls = "bg-sky-500/10 text-sky-200 font-medium";
+                  return `<tr class="${rowCls}">${cells.map(c => `<td class="py-2 px-3 whitespace-nowrap">${escapeHtml(c)}</td>`).join("")}</tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : "";
+
+      const codeHtml = s.codeBlock ? `
+        <div class="mt-4 pt-4 border-t border-slate-800/80">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">${escapeHtml(s.codeTitle)}</div>
+          <pre class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-sky-300 overflow-x-auto leading-relaxed"><code>${escapeHtml(s.codeBlock)}</code></pre>
+        </div>
+      ` : "";
+
+      const handoffHtml = s.handoffLabel ? `
+        <div class="flex flex-col items-center py-2">
+          <div class="w-0.5 h-5 handoff-line"></div>
+          <div class="px-3.5 py-1.5 rounded-full bg-slate-900/95 border border-sky-500/35 text-[11px] font-mono text-sky-300 shadow-lg flex items-center gap-2">
+            <span class="flow-arrow text-emerald-400">↓</span>
+            <span>${escapeHtml(s.handoffLabel)}</span>
+          </div>
+          <div class="w-0.5 h-5 handoff-line"></div>
+        </div>
+      ` : "";
+
+      return `
+        <article id="${escapeHtml(s.id)}" class="scroll-mt-32">
+          <div class="glass-card rounded-2xl p-5 sm:p-6 ${t.border}">
+            <!-- Step Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-800/80">
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold border ${t.numBg}">${escapeHtml(s.num)}</span>
+                <h3 class="text-base sm:text-lg font-bold text-white">${escapeHtml(s.title)}</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-mono border self-start sm:self-auto ${t.badge}">${escapeHtml(s.badge)}</span>
+            </div>
+
+            <div class="mt-3 text-[11px] font-mono text-slate-400 bg-slate-950/70 border border-slate-800/80 rounded-lg px-3 py-1.5 overflow-x-auto">
+              Hàm thực thi: <span class="text-sky-300">${escapeHtml(s.func)}</span>
+            </div>
+
+            <!-- 3-Column Input -> Process -> Output -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
+              <!-- INPUT -->
+              <div class="rounded-xl bg-slate-950/70 border border-sky-500/25 p-4 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-sky-400">📥 Input nhận vào</span>
+                </div>
+                <div class="text-[11px] text-slate-400 italic">${escapeHtml(s.inputFrom)}</div>
+                <ul class="space-y-1.5 mt-1 text-xs text-slate-200 list-disc list-inside">
+                  ${s.inputItems.map(item => `<li class="leading-relaxed">${escapeHtml(item)}</li>`).join("")}
+                </ul>
+              </div>
+
+              <!-- PROCESS -->
+              <div class="rounded-xl bg-slate-950/70 border border-amber-500/25 p-4 flex flex-col gap-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-amber-300">⚙️ Xử lý bên trong</span>
+                <p class="text-xs text-slate-300 leading-relaxed mt-1">${escapeHtml(s.processDesc)}</p>
+              </div>
+
+              <!-- OUTPUT -->
+              <div class="rounded-xl bg-slate-950/70 border border-emerald-500/25 p-4 flex flex-col gap-2">
+                <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-emerald-400">📤 Output xuất ra</span>
+                <div class="text-[11px] text-slate-400 italic">${escapeHtml(s.outputTo)}</div>
+                <ul class="space-y-1.5 mt-1 text-xs text-emerald-100 list-disc list-inside">
+                  ${s.outputItems.map(item => `<li class="leading-relaxed">${escapeHtml(item)}</li>`).join("")}
+                </ul>
+              </div>
+            </div>
+
+            ${tableHtml}
+            ${codeHtml}
+          </div>
+          ${handoffHtml}
+        </article>
+      `;
+    }).join("");
+  </script>
+</body>
+</html>

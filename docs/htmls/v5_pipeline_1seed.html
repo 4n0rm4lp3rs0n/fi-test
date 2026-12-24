@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pipeline Diagram</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: { 950: '#020617' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .bg-blueprint {
+      background-color: #020617;
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08), transparent 60%);
+      background-size: 32px 32px, 32px 32px, 100% 100%;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.22s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 12px 36px -4px rgba(14, 165, 233, 0.2);
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -24; }
+    }
+    .edge-dash {
+      stroke-dasharray: 6 6;
+      animation: flowDash 1.05s linear infinite;
+    }
+    .animations-paused .edge-dash {
+      animation-play-state: paused !important;
+    }
+    @keyframes pingSlow {
+      75%, 100% { transform: scale(2.2); opacity: 0; }
+    }
+    .pulse-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: inherit;
+      animation: pingSlow 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .animations-paused .pulse-dot::before {
+      animation-play-state: paused !important;
+    }
+    .pipeline-hovering .node-card:not(.is-highlighted) {
+      opacity: 0.26;
+    }
+    .pipeline-hovering .edge-item:not(.is-highlighted) {
+      opacity: 0.12;
+    }
+    .edge-item.is-highlighted .edge-dash {
+      stroke-width: 2.6px;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="bg-blueprint text-slate-100 font-sans min-h-screen flex flex-col overflow-x-hidden">
+  <!-- HEADER -->
+  <header class="border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-500/35 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 id="hdr-title" class="text-lg sm:text-xl font-bold tracking-tight text-white">Pipeline</h1>
+              <span id="hdr-badge" class="px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">HTML + SVG</span>
+            </div>
+            <p id="hdr-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+        </div>
+        <div id="kpi-container" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800/60 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-toggle-anim" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-2 transition cursor-pointer">
+            <span id="anim-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="anim-text">Tạm dừng hiệu ứng</span>
+          </button>
+          <button id="btn-toggle-labels" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-2 transition cursor-pointer">
+            <span id="labels-text">Ẩn nhãn đường nối</span>
+          </button>
+          <a href="v5_example_1seed.html" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 flex items-center gap-2 transition">
+            <span>Trang 2 • Ví dụ thực tế 1 Seed →</span>
+          </a>
+        </div>
+        <div id="legend-container" class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-400"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CANVAS -->
+  <main class="flex-1 flex flex-col justify-center overflow-x-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div id="pipeline-canvas" class="relative w-full mx-auto py-16 px-4">
+      <svg id="pipeline-svg" class="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"></svg>
+      <div id="edge-labels-layer" class="absolute inset-0 pointer-events-none z-20"></div>
+      <div id="stages-grid" class="relative z-10 grid gap-x-16 items-stretch"></div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-slate-950/60 py-3 px-4 sm:px-6 text-center text-xs text-slate-400">
+    <span id="ftr-note">Mẹo: Rê chuột vào node để làm nổi bật luồng liên quan • Nhấn vào node để xem chi tiết, cấu hình và ghi chú.</span>
+  </footer>
+
+  <!-- DRAWER CHI TIẾT -->
+  <div id="drawer-backdrop" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-200"></div>
+  <aside id="node-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-slate-900/95 backdrop-blur-xl border-l border-slate-700/80 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div id="drawer-stage" class="text-[11px] font-mono uppercase tracking-wider text-sky-400"></div>
+        <h2 id="drawer-title" class="text-lg font-bold text-white truncate"></h2>
+      </div>
+      <button id="btn-close-drawer" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <div>
+        <div id="drawer-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium mb-3"></div>
+        <p id="drawer-desc" class="text-sm text-slate-300 leading-relaxed"></p>
+      </div>
+      <div id="drawer-metrics" class="grid grid-cols-3 gap-2.5"></div>
+      <div id="drawer-config-wrap">
+        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Thông số / Cấu hình</h3>
+        <pre class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-sky-300 overflow-x-auto leading-relaxed"><code id="drawer-config"></code></pre>
+      </div>
+      <div id="drawer-notes-wrap">
+        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Ghi chú / Nhật ký</h3>
+        <div id="drawer-notes" class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2 font-mono text-[11px]"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // =========================================================================
+    // [CHỈ THAY THẾ PHẦN PIPELINE_DATA NÀY THEO DỮ LIỆU ĐẦU VÀO]
+    // =========================================================================
+    const PIPELINE_DATA = {
+      title: "Pipeline V5 (v5b_struct_low) — 1 Seed",
+      subtitle: "Interleaved Multi-Fidelity D1 + Online Structure-Aware Surrogate (NB201 12e→200e & NB101 36e→108e)",
+      badge: "V5 Locked • Parsimony Winner",
+      footerNote: "Rê chuột vào node để highlight luồng kết nối • Nhấn vào từng bước để xem siêu tham số đóng băng trong v5/src/algorithms.py.",
+      kpis: [
+        { label: "Ngân sách / Seed", value: "76 × E_high", unit: "15.200e | 8.208e", tone: "sky" },
+        { label: "Tổng mẫu (L / H)", value: "360L + 54H", unit: "NB101: 112L+38H", tone: "emerald" },
+        { label: "Lọc Pool Tầng 0", value: "M=24 → B=2", unit: "1 UCB + 1 Rand", tone: "amber" },
+        { label: "Đặc trưng Struct", value: "19d / 9d", unit: "NB201 / NB101", tone: "indigo" }
+      ],
+      stages: [
+        { id: "s1", label: "Tầng 1 • Khởi Tạo & CRN" },
+        { id: "s2", label: "Tầng 2 • Quần Thể & D1" },
+        { id: "s3", label: "Tầng 3 • Surrogate Tầng 0" },
+        { id: "s4", label: "Tầng 4 • Multi-Fidelity" },
+        { id: "s5", label: "Tầng 5 • Chốt Đỉnh & Test" }
+      ],
+      nodes: [
+        {
+          id: "init_common",
+          stageId: "s1",
+          title: "Khởi Tạo 10 Mạng Chung",
+          subtitle: "Lấy mẫu ngẫu nhiên 10 kiến trúc duy nhất từ seed",
+          icon: "database",
+          status: "ok",
+          statusLabel: "Tất định CRN",
+          metric: "n_init = 10",
+          tag: "init_common",
+          desc: "Hàm init_common(space, seed, n_init=10) rút đúng 10 kiến trúc duy nhất làm điểm xuất phát giống hệt nhau cho mọi nhánh trên cùng 1 seed, triệt tiêu phương sai do hên xui lúc khởi tạo.",
+          metrics: [
+            { label: "Số mạng đầu", value: "10 duy nhất" },
+            { label: "NB201 Space", value: "15.625 mạng" },
+            { label: "NB101 Space", value: "423.624 mạng" }
+          ],
+          config: {
+            n_init: 10,
+            rng_search: "seed + 1000003",
+            shared_across_branches: true
+          },
+          notes: [
+            "[OK] 100% khớp init_hashes giữa cả 8 nhánh trong mỗi cặp (task, seed).",
+            "[INFO] SearchSpaceData chỉ chứa nhãn validation & train_time, không chứa nhãn test.",
+            "[INFO] NB101 giải mã genome qua raw[:21] + raw[21:26]; NB201 dùng 6 op IDs."
+          ]
+        },
+        {
+          id: "crn_init_high",
+          stageId: "s1",
+          title: "Đo CRN & Đôn 2 Mạng Đầu",
+          subtitle: "Đo 10 mạng ở E_low rồi nâng cấp ngay 2 mạng E_high",
+          icon: "shield",
+          status: "ok",
+          statusLabel: "Tường lửa Test",
+          metric: "10L + 2H đầu",
+          tag: "SHA-256 CRN",
+          desc: "Đánh giá 10 mạng khởi tạo ở E_low bằng cơ chế băm CRN tất định để rút 1 trial thật (val_obs, train_time_obs). TẤT CẢ 10 mạng đều được lưu vào cả Low-Archive lẫn quần thể pop (10 slot), sau đó chọn top 2 mạng val_obs_low cao nhất đo thêm E_high để lưu vào High-Archive.",
+          metrics: [
+            { label: "Chi phí đầu NB201", value: "520 epochs" },
+            { label: "Chi phí đầu NB101", value: "576 epochs" },
+            { label: "Nâng cấp sớm", value: "k_init = 2" }
+          ],
+          config: {
+            k_init: 2,
+            low_archive_after_init: "TẤT CẢ 10 mạng (không phải chỉ mạng yếu)",
+            high_archive_after_init: "Top 2 mạng đo thêm E_high",
+            crn_hash: "sha256_u32(seed|dedup_key|fidelity|visit_idx) % n_trials"
+          },
+          notes: [
+            "[OK] TẤT CẢ 10 mạng khởi tạo vào Low-Archive + pop; top 2 đo thêm E_high lưu vào High-Archive.",
+            "[INFO] val_obs là điểm thật của 1 trial rút bằng băm CRN (không phải điểm dự đoán surrogate).",
+            "[INFO] Bảo toàn tuyệt đối tường lửa: không có cột test nào tồn tại trong observe()."
+          ]
+        },
+        {
+          id: "d1_pool_gen",
+          stageId: "s2",
+          title: "Sinh Pool 24 Con Mới (D1)",
+          subtitle: "Lai ghép 1 điểm, đột biến 5% và lọc trùng Archive",
+          icon: "filter",
+          status: "processing",
+          statusLabel: "Khử trùng D1",
+          metric: "pool M = 24",
+          tag: "100% Mới",
+          desc: "Hàm generate_d1_pool liên tục chọn cặp cha mẹ, lai ghép 1 điểm và đột biến với xác suất 0,05, sau đó lọc sạch các kiến trúc đã có trong seen_dedup['low'] hoặc trùng trong pool cho tới khi đủ 24 ứng viên mới tinh.",
+          metrics: [
+            { label: "Kích thước pool", value: "M = 24 con" },
+            { label: "Đột biến", value: "p = 0,05" },
+            { label: "Thử tối đa", value: "250 lượt" }
+          ],
+          config: {
+            pool_size: 24,
+            mutation_rate: 0.05,
+            dedup_nb201: "arch_string (15.625 khóa)",
+            dedup_nb101: "canonical WL-hash (423.624 khóa)"
+          },
+          notes: [
+            "[OK] NB101 bọc random.getstate/setstate quanh selfmade.nb101 và dùng LRU cache arch_key.",
+            "[WARN] NB201 KHÔNG gộp cạnh chết khi lọc D1 vì BatchNorm2d trong InferCell gây lệch tới 0,075.",
+            "[INFO] Chi phí sinh pool hoàn toàn trên CPU (0 epoch huấn luyện)."
+          ]
+        },
+        {
+          id: "aging_pop",
+          stageId: "s2",
+          title: "Quần Thể Aging GA (FIFO)",
+          subtitle: "Giữ đúng 10 cá thể mới nhất, chọn cha mẹ đấu loại",
+          icon: "users",
+          status: "ok",
+          statusLabel: "Aging FIFO",
+          metric: "pop_size = 10",
+          tag: "Tourn. k = 3",
+          desc: "Quần thể pop là một hàng đợi FIFO gọn 10 slot CHỈ dùng làm bể chọn cha mẹ (Tournament k=3) cho GA. Vai trò lưu trữ dữ liệu lâu dài do Low-Archive & High-Archive đảm nhiệm, còn chống trùng do tập seen_dedup (D1) phụ trách.",
+          metrics: [
+            { label: "Hàng đợi pop", value: "10 slot (FIFO)" },
+            { label: "Đấu loại cha mẹ", value: "k = 3 từ pop" },
+            { label: "Kho lưu dữ liệu", value: "Low/High-Archive" }
+          ],
+          config: {
+            pop_size: 10,
+            tournament_size: 3,
+            replacement_policy: "aging_fifo (xóa cá thể già nhất)",
+            three_stores: {
+              pop: "Queue 10 slot chọn cha mẹ",
+              archives: "Kho lưu dài hạn toàn bộ (hash, val_obs)",
+              seen_dedup_D1: "Set khóa kiểm tra trùng O(1)"
+            }
+          },
+          notes: [
+            "[OK] Cha mẹ TCMD1 lấy từ pop (10 slot), KHÔNG lấy từ Low-Archive.",
+            "[OK] Đẩy cá thể cũ khỏi pop để chống cá thể ăn may thống trị mãi (nó vẫn còn nguyên trong Low-Archive!).",
+            "[INFO] Quần thể chỉ cập nhật từ Pha 1 (E_low); mạng đo E_high ở Pha 2 không đẩy lại vào pop."
+          ]
+        },
+        {
+          id: "struct_extract",
+          stageId: "s3",
+          title: "Trích Đặc Trưng Struct",
+          subtitle: "Chuyển 24 con thành 19d struct_active hoặc 9d invariant",
+          icon: "layers",
+          status: "processing",
+          statusLabel: "0 Epoch",
+          metric: "19d | 9d",
+          tag: "Pruned DAG",
+          desc: "Loại bỏ các cạnh/nút chết không nằm trên đường đi input→output để tạo vector cấu trúc giàu ngữ nghĩa cho cỡ mẫu online nhỏ (n = 20..150), thay vì đưa mã gen thô raw nhiều chiều rời rạc vào cây quyết định.",
+          metrics: [
+            { label: "NB201 Struct", value: "19d (533 vec)" },
+            { label: "NB101 Struct", value: "9d (5.579 vec)" },
+            { label: "External Prior", value: "0 (100% Online)" }
+          ],
+          config: {
+            nb201_features: "19d struct_active (5 active ops + nodes + paths + deg + through)",
+            nb101_features: "9d invariant (n_live, n_edges, depth, skip, n_into_out, n_from_in, n_conv3, n_conv1, n_pool)"
+          },
+          notes: [
+            "[OK] NB201 chỉ đếm op trên cạnh active nâng Spearman online thêm +0,077..+0,113.",
+            "[OK] NB101 bỏ 10 cột phụ thuộc vị trí (live1..5, opeff1..5) để bất biến đẳng cấu.",
+            "[INFO] Ở cỡ mẫu online n = 20..150, struct áp đảo raw (+0,21..+0,27 Spearman)."
+          ]
+        },
+        {
+          id: "et_ucb_select",
+          stageId: "s3",
+          title: "ExtraTrees Online & Lô 1+1",
+          subtitle: "100 cây chấm UCB = μ + 0,5σ; chọn 1 UCB + 1 ngẫu nhiên",
+          icon: "sparkles",
+          status: "warn",
+          statusLabel: "Chống sụp đa dạng",
+          metric: "B = 2 / batch",
+          tag: "Refit / 2 batch",
+          desc: "Khi Low-Archive đạt >= 16 mẫu, huấn luyện ExtraTreesRegressor (100 cây — nhanh hơn RF ~28%) từ lịch sử (struct, val_obs_low), chấm UCB = μ + 0,5·σ cho 24 con mới trong pool rồi chọn 2 con: 1 con UCB cao nhất + 1 con bốc ngẫu nhiên CHỈ TRONG 23 con còn lại của pool (không bốc trong Low-Archive).",
+          metrics: [
+            { label: "Warm-up", value: "n ≥ 16 mẫu" },
+            { label: "Hệ số UCB", value: "β = 0,5" },
+            { label: "Lô lai B=2", value: "1 UCB + 1/23 pool" }
+          ],
+          config: {
+            model_type: "ExtraTreesRegressor (nhanh hơn RF ~28%)",
+            n_estimators: 100,
+            min_samples_leaf: 2,
+            n_jobs: 1,
+            n_warmup: 16,
+            beta: 0.5,
+            explore_pool: "23 con còn lại của pool (24 - 1), KHÔNG gồm Low-Archive",
+            refit_every_batches: "2 batch (1 cycle NB201 có 7 batch -> refit 3-4 lần/cycle)"
+          },
+          notes: [
+            "[WARN] Suất Explore chỉ bốc ngẫu nhiên trong 23 con còn lại của pool 24 con (KHÔNG bốc trong Low-Archive đã chấm).",
+            "[OK] ExtraTrees chọn ngưỡng chia ngẫu nhiên nên fit nhanh hơn RF ~28% và ước lượng σ tốt trên struct_active.",
+            "[OK] 1 cycle NB201 gồm 7 batch (14L/2): refit mỗi 2 batch nghĩa là cập nhật ET 3–4 lần/cycle thay vì 7 lần (cắt ~50% CPU)."
+          ]
+        },
+        {
+          id: "promotion_gate",
+          stageId: "s4",
+          title: "Pha 2: Cổng Nâng Cấp E_high",
+          subtitle: "Xếp toàn bộ Low-Archive theo val_obs_low, đôn top 2",
+          icon: "rocket",
+          status: "ok",
+          statusLabel: "Parsimony • No CF",
+          metric: "k_prom = 2",
+          tag: "200e | 108e",
+          desc: "Sau mỗi l_low đánh giá mới ở Pha 1, lấy toàn bộ Low-Archive TRỪ TẤT CẢ mạng đã nằm trong High-Archive (không chỉ trừ 2 mạng đầu), xếp giảm dần trực tiếp theo val_obs_low (tắt Cross-Fidelity) và đem top 2 mạng đi ĐO THẬT ở E_high (val_obs_high là điểm thật 1 trial, KHÔNG phải dự đoán ExtraTrees).",
+          metrics: [
+            { label: "Đôn mỗi vòng", value: "k_prom = 2" },
+            { label: "Tỉ lệ nâng cấp", value: "15% | 33,9%" },
+            { label: "Cross-Fidelity", value: "Tắt (use_cf=False)" }
+          ],
+          config: {
+            k_prom: 2,
+            use_cf: false,
+            eligible_pool: "Low-Archive minus ALL High-Archive",
+            val_obs_high_source: "Đo thật 1 trial E_high qua CRN (KHÔNG từ ExtraTrees)",
+            cycle_cost_nb201: "14*12 + 2*200 = 568 epochs",
+            cycle_cost_nb101: "6*36 + 2*108 = 432 epochs"
+          },
+          notes: [
+            "[OK] Loại bỏ TOÀN BỘ mạng đã có trong High-Archive (vòng 1 trừ 2, vòng 2 trừ 4, ..., vòng 25 trừ 50).",
+            "[OK] val_obs_200e là kết quả huấn luyện thật 200e (1 trial), đã trừ đúng 200e ngân sách; ExtraTrees chỉ dự đoán E_low.",
+            "[INFO] Theo Parsimony Rule, tắt Cross-Fidelity (v5c hòa 169–180/180 seed nhưng tốn gấp đôi CPU)."
+          ]
+        },
+        {
+          id: "low_eval_archive",
+          stageId: "s4",
+          title: "Pha 1: Đo E_low & Archive",
+          subtitle: "Chạy 7 batch NB201 (14L) hoặc 3 batch NB101 (6L) mỗi vòng",
+          icon: "cpu",
+          status: "processing",
+          statusLabel: "Vòng loại rẻ",
+          metric: "14L | 6L / vòng",
+          tag: "Rẻ 16,7× | 3×",
+          desc: "Đánh giá thật 2 ứng viên vừa chọn ở epoch thấp (12e trên NB201 hoặc 36e trên NB101), trừ chính xác ngân sách vào BudgetAccountant, lưu vào Low-Archive, đồng thời đẩy vào Aging Pop và cung cấp mẫu refit cho ExtraTrees.",
+          metrics: [
+            { label: "NB201 / vòng", value: "14 mạng (12e)" },
+            { label: "NB101 / vòng", value: "6 mạng (36e)" },
+            { label: "Số chu kỳ", value: "25 | 17 vòng" }
+          ],
+          config: {
+            batch_size: 2,
+            l_low_nb201: 14,
+            l_low_nb101: 6,
+            e_low_nb201: 12,
+            e_low_nb101: 36
+          },
+          notes: [
+            "[OK] Tầng 0 f_low(struct) cứu sống Multi-Fidelity trên NB101 (+0,00154 vs v5b_interleaved, holm=8,06e-10).",
+            "[OK] Trên NB201, tầng này đẩy Speedup tau_med từ 2,31×→3,87× (C100) và 4,08×→4,81× (Img16).",
+            "[INFO] Hết 14L (NB201) hoặc 6L (NB101) sẽ tự động chuyển sang Pha 2 nâng cấp 2 mạng E_high."
+          ]
+        },
+        {
+          id: "tail_fill_select",
+          stageId: "s5",
+          title: "Tail-Fill & Chọn Incumbent",
+          subtitle: "Đôn nốt phần dư E_high rồi chọn max mean(val_obs_high)",
+          icon: "check",
+          status: "ok",
+          statusLabel: "Đúng trần Budget",
+          metric: "Tail +2H cuối",
+          tag: "0% Oracle Leak",
+          desc: "Khi hết ngân sách cho chu kỳ mới, bước tail-fill đôn nốt top 2 mạng chưa đo E_high từ Low-Archive lên E_high (tổng 54 mạng High-Archive). Sau đó chọn mạng thắng cuộc theo mean(val_obs_high) cao nhất (điểm đo thật 1 trial, KHÔNG phải dự đoán ExtraTrees).",
+          metrics: [
+            { label: "Tổng NB201", value: "360L+54H (15.120e)" },
+            { label: "Tổng NB101", value: "112L+38H (8.136e)" },
+            { label: "Vi phạm trần", value: "0 / 4.320 runs" }
+          ],
+          config: {
+            tail_prom: "remaining_epochs // e_high",
+            selection_rule: "argmax mean(val_obs_high) in High-Archive (54 mạng)",
+            val_obs_vs_val_true: "val_obs = 1 trial thật khi search | val_true = TB 2-3 trials hậu kiểm"
+          },
+          notes: [
+            "[OK] NB201: 520 + 25×568 + 2×200 = 15.120 ≤ 15.200 epochs.",
+            "[OK] NB101: 576 + 17×432 + 2×108 = 8.136 ≤ 8.208 epochs.",
+            "[INFO] Thuật toán KHÔNG chạy lại mô hình sau khi chọn; chỉ dùng val_obs_high đã đo thật trong High-Archive."
+          ]
+        },
+        {
+          id: "report_only_eval",
+          stageId: "s5",
+          title: "Hậu Kiểm & Test Report-Only",
+          subtitle: "Chấm val_true, AUAC, Speedup (Epoch & Time) và nhãn test ẩn",
+          icon: "activity",
+          status: "planned",
+          statusLabel: "Hậu kiểm kín",
+          metric: "Strong GO 3/3",
+          tag: "Report-Only",
+          desc: "Sau khi tìm kiếm kết thúc hoàn toàn, stats.py tra val_true_high (trung bình TOÀN BỘ 2–3 trials huấn luyện độc lập trong benchmark) để chấm chất lượng thật không dính nhiễu Winner's Curse (chênh lệch val_obs - val_true), rồi gắn nhãn test report-only để xác nhận không overfit.",
+          metrics: [
+            { label: "NB201 C100", value: "+0,0102 | >=3,87×" },
+            { label: "NB201 Img16", value: "+0,0059 | >=4,81×" },
+            { label: "NB101 C10", value: "+0,0017 | >=1,68×" }
+          ],
+          config: {
+            val_obs_meaning: "1 trial ngẫu nhiên mà thuật toán thấy lúc search",
+            val_true_meaning: "Trung bình toàn bộ trials (GT không nhiễu) chỉ dùng hậu kiểm",
+            axes: ["Equal Total Epochs", "Equal Simulated Wall-Clock Time"],
+            test_loader: "load_report_only_test() [post-hoc only]"
+          },
+          notes: [
+            "[OK] Kiểm toán AST tĩnh + dynamic xác nhận 0% rò rỉ nhãn test & val_true vào quá trình tìm kiếm.",
+            "[OK] Kết quả Strong GO giữ nguyên trên Equal Simulated Wall-Clock Time (cắt tại median D1).",
+            "[OK] Nhãn test thật cũng tăng tương ứng: +0,00968 C100, +0,00671 Img16, +0,00168 NB101."
+          ]
+        }
+      ],
+      edges: [
+        { from: "init_common", to: "crn_init_high", label: "10 mạng E_low", status: "ok", duration: 2.0 },
+        { from: "crn_init_high", to: "aging_pop", label: "Pop đầu (10)", status: "ok", duration: 2.2 },
+        { from: "aging_pop", to: "d1_pool_gen", label: "Chọn cha mẹ k=3", status: "ok", duration: 1.9 },
+        { from: "d1_pool_gen", to: "struct_extract", label: "Pool 24 con D1", status: "processing", duration: 2.1 },
+        { from: "struct_extract", to: "et_ucb_select", label: "Ma trận struct", status: "processing", duration: 1.9 },
+        { from: "et_ucb_select", to: "low_eval_archive", label: "Lô B=2 (1+1)", status: "warn", duration: 2.0 },
+        { from: "low_eval_archive", to: "et_ucb_select", label: "Refit mỗi 2 batch", status: "processing", duration: 2.4 },
+        { from: "low_eval_archive", to: "aging_pop", label: "Aging FIFO • Vòng mới", status: "ok", duration: 2.8 },
+        { from: "low_eval_archive", to: "promotion_gate", label: "Đủ 14L / 6L", status: "ok", duration: 2.0 },
+        { from: "promotion_gate", to: "tail_fill_select", label: "Hết cycle_cost", status: "ok", duration: 2.2 },
+        { from: "tail_fill_select", to: "report_only_eval", label: "selected_hash", status: "planned", duration: 2.3 }
+      ]
+    };
+
+    // =========================================================================
+    // [GIỮ NGUYÊN 100% ENGINE RENDER & TƯƠNG TÁC BÊN DƯỚI]
+    // =========================================================================
+    const STATUS_MAP = {
+      ok:         { label: "Hoạt động",  color: "#34d399", badge: "bg-emerald-500/10 text-emerald-300 border-emerald-500/30", iconBox: "bg-emerald-500/15 border-emerald-500/30 text-emerald-400", dot: "bg-emerald-400", pulse: true },
+      processing: { label: "Đang xử lý", color: "#38bdf8", badge: "bg-sky-500/10 text-sky-300 border-sky-500/30",             iconBox: "bg-sky-500/15 border-sky-500/30 text-sky-400",         dot: "bg-sky-400",     pulse: true },
+      warn:       { label: "Cần lưu ý",  color: "#fbbf24", badge: "bg-amber-500/10 text-amber-300 border-amber-500/30",       iconBox: "bg-amber-500/15 border-amber-500/30 text-amber-400",   dot: "bg-amber-400",   pulse: true },
+      error:      { label: "Rủi ro/Lỗi", color: "#fb7185", badge: "bg-rose-500/10 text-rose-300 border-rose-500/30",          iconBox: "bg-rose-500/15 border-rose-500/30 text-rose-400",      dot: "bg-rose-400",    pulse: true },
+      planned:    { label: "Đề xuất",    color: "#a78bfa", badge: "bg-violet-500/10 text-violet-300 border-violet-500/30",    iconBox: "bg-violet-500/15 border-violet-500/30 text-violet-400",dot: "bg-violet-400",  pulse: false },
+      idle:       { label: "Chờ chạy",   color: "#94a3b8", badge: "bg-slate-700/40 text-slate-300 border-slate-600/40",       iconBox: "bg-slate-800 border-slate-700 text-slate-400",         dot: "bg-slate-400",   pulse: false }
+    };
+
+    const KPI_TONE = {
+      sky: "text-sky-400",
+      emerald: "text-emerald-400",
+      amber: "text-amber-300",
+      rose: "text-rose-400",
+      indigo: "text-indigo-300",
+      slate: "text-slate-300"
+    };
+
+    const ICONS = {
+      database: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0 2.21 3.582-4 8-4s8 1.79 8 4"/>',
+      filter:   '<path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>',
+      layers:   '<path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>',
+      cpu:      '<path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>',
+      sparkles: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>',
+      webhook:  '<path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>',
+      activity: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>',
+      shield:   '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
+      search:   '<path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>',
+      document: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>',
+      code:     '<path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>',
+      users:    '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>',
+      cloud:    '<path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>',
+      rocket:   '<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>',
+      check:    '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+      warning:  '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>'
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getStatusCfg(key) {
+      return STATUS_MAP[key] || STATUS_MAP.ok;
+    }
+
+    let showLabels = true;
+    let isAnimating = true;
+    let rafId = null;
+
+    const canvas = document.getElementById("pipeline-canvas");
+    const svg = document.getElementById("pipeline-svg");
+    const labelsLayer = document.getElementById("edge-labels-layer");
+    const stagesGrid = document.getElementById("stages-grid");
+
+    const stageList = Array.isArray(PIPELINE_DATA.stages) ? PIPELINE_DATA.stages : [];
+    const nodeList = Array.isArray(PIPELINE_DATA.nodes) ? PIPELINE_DATA.nodes : [];
+    const edgeList = Array.isArray(PIPELINE_DATA.edges) ? PIPELINE_DATA.edges : [];
+
+    const stageIndexMap = new Map(stageList.map((s, i) => [s.id, i]));
+    const stageLabelMap = new Map(stageList.map(s => [s.id, s.label]));
+    const nodeMap = new Map(nodeList.map(n => [n.id, n]));
+
+    // 1. Render Header & KPIs
+    document.title = PIPELINE_DATA.title || "Pipeline Diagram";
+    document.getElementById("hdr-title").textContent = PIPELINE_DATA.title || "Pipeline Diagram";
+    document.getElementById("hdr-subtitle").textContent = PIPELINE_DATA.subtitle || "";
+    document.getElementById("hdr-badge").textContent = PIPELINE_DATA.badge || "HTML + SVG";
+    if (PIPELINE_DATA.footerNote) {
+      document.getElementById("ftr-note").textContent = PIPELINE_DATA.footerNote;
+    }
+
+    const kpiContainer = document.getElementById("kpi-container");
+    const kpis = Array.isArray(PIPELINE_DATA.kpis) ? PIPELINE_DATA.kpis.slice(0, 4) : [];
+    kpiContainer.innerHTML = kpis.map(k => `
+      <div class="px-3.5 py-2 rounded-xl bg-slate-900/80 border border-slate-800/80">
+        <div class="text-[11px] text-slate-400 font-medium truncate">${escapeHtml(k.label)}</div>
+        <div class="text-sm sm:text-base font-mono font-semibold text-white mt-0.5 truncate">
+          ${escapeHtml(k.value)} ${k.unit ? `<span class="text-xs font-normal ${KPI_TONE[k.tone] || "text-sky-400"}">${escapeHtml(k.unit)}</span>` : ""}
+        </div>
+      </div>
+    `).join("");
+
+    // Render legend động chỉ gồm những status xuất hiện trong sơ đồ
+    const usedStatuses = Array.from(new Set(nodeList.map(n => STATUS_MAP[n.status] ? n.status : "ok")));
+    document.getElementById("legend-container").innerHTML = usedStatuses.map(st => {
+      const cfg = getStatusCfg(st);
+      return `<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full ${cfg.dot}"></span>${escapeHtml(cfg.label)}</span>`;
+    }).join("");
+
+    // 2. Render Stages & Node Cards bằng CSS Grid (chống đè nhau tuyệt đối)
+    const stageCount = Math.max(1, stageList.length);
+    stagesGrid.style.gridTemplateColumns = `repeat(${stageCount}, minmax(230px, 1fr))`;
+    canvas.style.minWidth = `${Math.max(940, stageCount * 296)}px`;
+
+    stagesGrid.innerHTML = stageList.map(stage => {
+      const stageNodes = nodeList.filter(n => n.stageId === stage.id);
+      const cardsHtml = stageNodes.map(n => {
+        const cfg = getStatusCfg(n.status);
+        const iconPath = ICONS[n.icon] || ICONS.cpu;
+        const badgeText = n.statusLabel || cfg.label;
+        const pulseCls = cfg.pulse ? "pulse-dot" : "";
+        return `
+          <div data-node-id="${escapeHtml(n.id)}" class="node-card glass-card rounded-2xl p-4 cursor-pointer relative flex flex-col justify-between" style="border-color: ${n.status === "warn" || n.status === "error" ? cfg.color + "55" : ""}">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${cfg.iconBox}">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">${iconPath}</svg>
+              </div>
+              <span class="px-2 py-0.5 text-[10px] font-medium rounded-full border flex items-center gap-1.5 shrink-0 ${cfg.badge}">
+                <span class="relative w-1.5 h-1.5 rounded-full ${cfg.dot} ${pulseCls}"></span>
+                ${escapeHtml(badgeText)}
+              </span>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white text-sm leading-snug">${escapeHtml(n.title)}</h3>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${escapeHtml(n.subtitle)}</p>
+            </div>
+            ${(n.metric || n.tag) ? `
+              <div class="mt-3.5 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px] font-mono">
+                <span class="text-slate-300 truncate">${escapeHtml(n.metric || "")}</span>
+                <span style="color:${cfg.color}" class="shrink-0 font-medium">${escapeHtml(n.tag || "")}</span>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="flex flex-col gap-5">
+          <div class="text-center pb-1.5 border-b border-slate-800/80 shrink-0">
+            <span class="text-[11px] font-mono uppercase tracking-widest text-slate-400">${escapeHtml(stage.label)}</span>
+          </div>
+          <div class="flex-1 flex flex-col justify-center gap-9">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    // 3. Engine vẽ đường cong Bezier SVG động (hỗ trợ: xuôi, dọc cùng tầng, nhảy tầng, vòng lặp ngược)
+    function cubicMidpoint(x1, y1, cx1, cy1, cx2, cy2, x2, y2) {
+      return {
+        x: 0.125 * x1 + 0.375 * cx1 + 0.375 * cx2 + 0.125 * x2,
+        y: 0.125 * y1 + 0.375 * cy1 + 0.375 * cy2 + 0.125 * y2
+      };
+    }
+
+    function drawEdges() {
+      const cRect = canvas.getBoundingClientRect();
+      if (!cRect.width || !cRect.height) return;
+
+      const ns = "http://www.w3.org/2000/svg";
+      svg.setAttribute("viewBox", `0 0 ${cRect.width} ${cRect.height}`);
+      svg.innerHTML = "";
+      labelsLayer.innerHTML = "";
+
+      const defs = document.createElementNS(ns, "defs");
+      let markersHtml = Object.entries(STATUS_MAP).map(([key, cfg]) => `
+        <marker id="arrow-${key}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="${cfg.color}" />
+        </marker>
+      `).join("");
+      markersHtml += `
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      `;
+      defs.innerHTML = markersHtml;
+      svg.appendChild(defs);
+
+      let skipCounter = 0;
+      let loopCounter = 0;
+
+      edgeList.forEach((edge, idx) => {
+        const fromNode = nodeMap.get(edge.from);
+        const toNode = nodeMap.get(edge.to);
+        if (!fromNode || !toNode) return;
+
+        const fromEl = canvas.querySelector(`[data-node-id="${CSS.escape(edge.from)}"]`);
+        const toEl = canvas.querySelector(`[data-node-id="${CSS.escape(edge.to)}"]`);
+        if (!fromEl || !toEl) return;
+
+        const r1 = fromEl.getBoundingClientRect();
+        const r2 = toEl.getBoundingClientRect();
+
+        const s1 = stageIndexMap.get(fromNode.stageId) ?? 0;
+        const s2 = stageIndexMap.get(toNode.stageId) ?? 0;
+        const diff = s2 - s1;
+
+        const statusKey = STATUS_MAP[edge.status] ? edge.status : (STATUS_MAP[fromNode.status] ? fromNode.status : "ok");
+        const color = getStatusCfg(statusKey).color;
+
+        let x1, y1, cx1, cy1, cx2, cy2, x2, y2;
+
+        if (diff === 0) {
+          // Kết nối dọc trong cùng 1 tầng
+          const goingDown = r1.top <= r2.top;
+          x1 = (r1.left + r1.width / 2) - cRect.left;
+          y1 = (goingDown ? r1.bottom : r1.top) - cRect.top;
+          x2 = (r2.left + r2.width / 2) - cRect.left;
+          y2 = (goingDown ? r2.top : r2.bottom) - cRect.top;
+          const midY = (y1 + y2) / 2;
+          cx1 = x1; cy1 = midY;
+          cx2 = x2; cy2 = midY;
+        } else if (diff === 1) {
+          // Luồng xuôi chuẩn sang tầng liền kề
+          x1 = r1.right - cRect.left;
+          y1 = (r1.top + r1.height / 2) - cRect.top;
+          x2 = r2.left - cRect.left;
+          y2 = (r2.top + r2.height / 2) - cRect.top;
+          const dx = Math.max(42, (x2 - x1) * 0.52);
+          cx1 = x1 + dx; cy1 = y1;
+          cx2 = x2 - dx; cy2 = y2;
+        } else if (diff > 1) {
+          // Luồng nhảy tầng: bẻ vòng lên trên/xuống dưới để tránh cắt ngang thẻ giữa
+          const archUp = (skipCounter % 2 === 0);
+          const offset = 38 + Math.floor(skipCounter / 2) * 26;
+          skipCounter++;
+          x1 = (r1.left + r1.width / 2) - cRect.left;
+          x2 = (r2.left + r2.width / 2) - cRect.left;
+          y1 = (archUp ? r1.top : r1.bottom) - cRect.top;
+          y2 = (archUp ? r2.top : r2.bottom) - cRect.top;
+          const targetY = archUp
+            ? Math.max(16, Math.min(y1, y2) - offset)
+            : Math.min(cRect.height - 16, Math.max(y1, y2) + offset);
+          cx1 = x1; cy1 = targetY;
+          cx2 = x2; cy2 = targetY;
+        } else {
+          // Luồng phản hồi / retry quay ngược lại tầng trước (đi vòng dưới)
+          const offset = 34 + loopCounter * 26;
+          loopCounter++;
+          x1 = (r1.left + r1.width / 2) - cRect.left;
+          y1 = r1.bottom - cRect.top;
+          x2 = (r2.left + r2.width / 2) - cRect.left;
+          y2 = r2.bottom - cRect.top;
+          const bottomY = Math.min(cRect.height - 16, Math.max(y1, y2) + offset);
+          cx1 = x1; cy1 = bottomY;
+          cx2 = x2; cy2 = bottomY;
+        }
+
+        const d = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
+        const mid = cubicMidpoint(x1, y1, cx1, cy1, cx2, cy2, x2, y2);
+
+        const g = document.createElementNS(ns, "g");
+        g.setAttribute("class", "edge-item transition-opacity duration-200");
+        g.dataset.from = edge.from;
+        g.dataset.to = edge.to;
+
+        const base = document.createElementNS(ns, "path");
+        base.setAttribute("d", d);
+        base.setAttribute("fill", "none");
+        base.setAttribute("stroke", color);
+        base.setAttribute("stroke-opacity", "0.22");
+        base.setAttribute("stroke-width", "3.2");
+        g.appendChild(base);
+
+        const anim = document.createElementNS(ns, "path");
+        anim.setAttribute("d", d);
+        anim.setAttribute("fill", "none");
+        anim.setAttribute("stroke", color);
+        anim.setAttribute("stroke-width", "1.9");
+        anim.setAttribute("class", "edge-dash");
+        anim.setAttribute("marker-end", `url(#arrow-${statusKey})`);
+        g.appendChild(anim);
+
+        if (isAnimating) {
+          const dot = document.createElementNS(ns, "circle");
+          dot.setAttribute("r", "3.2");
+          dot.setAttribute("fill", "#ffffff");
+          dot.setAttribute("stroke", color);
+          dot.setAttribute("stroke-width", "1.8");
+          dot.setAttribute("filter", "url(#glow)");
+          const motion = document.createElementNS(ns, "animateMotion");
+          motion.setAttribute("dur", `${Number(edge.duration) || (2 + (idx % 4) * 0.25)}s`);
+          motion.setAttribute("repeatCount", "indefinite");
+          motion.setAttribute("path", d);
+          dot.appendChild(motion);
+          g.appendChild(dot);
+        }
+
+        svg.appendChild(g);
+
+        if (showLabels && edge.label) {
+          const lbl = document.createElement("div");
+          lbl.className = "edge-item absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-slate-950/92 border text-[10px] font-mono text-slate-200 shadow-lg whitespace-nowrap transition-opacity duration-200";
+          lbl.style.left = `${mid.x}px`;
+          lbl.style.top = `${mid.y}px`;
+          lbl.style.borderColor = `${color}55`;
+          lbl.dataset.from = edge.from;
+          lbl.dataset.to = edge.to;
+          lbl.textContent = edge.label;
+          labelsLayer.appendChild(lbl);
+        }
+      });
+    }
+
+    function scheduleDraw() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(drawEdges);
+    }
+
+    const ro = new ResizeObserver(scheduleDraw);
+    ro.observe(canvas);
+    window.addEventListener("resize", scheduleDraw);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleDraw);
+    }
+    window.addEventListener("load", () => {
+      scheduleDraw();
+      setTimeout(scheduleDraw, 150);
+    });
+
+    // 4. Tương tác Hover Highlight & Click Drawer
+    const nodeCards = document.querySelectorAll(".node-card");
+    nodeCards.forEach(card => {
+      const id = card.dataset.nodeId;
+      card.addEventListener("mouseenter", () => {
+        canvas.classList.add("pipeline-hovering");
+        const related = new Set([id]);
+        edgeList.forEach(e => {
+          if (e.from === id || e.to === id) {
+            related.add(e.from);
+            related.add(e.to);
+          }
+        });
+        nodeCards.forEach(n => {
+          if (related.has(n.dataset.nodeId)) n.classList.add("is-highlighted");
+        });
+        document.querySelectorAll(".edge-item").forEach(el => {
+          if (el.dataset.from === id || el.dataset.to === id) el.classList.add("is-highlighted");
+        });
+      });
+      card.addEventListener("mouseleave", () => {
+        canvas.classList.remove("pipeline-hovering");
+        nodeCards.forEach(n => n.classList.remove("is-highlighted"));
+        document.querySelectorAll(".edge-item").forEach(el => el.classList.remove("is-highlighted"));
+      });
+      card.addEventListener("click", () => openDrawer(id));
+    });
+
+    const drawer = document.getElementById("node-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+
+    function openDrawer(id) {
+      const n = nodeMap.get(id);
+      if (!n) return;
+      const cfg = getStatusCfg(n.status);
+      document.getElementById("drawer-stage").textContent = stageLabelMap.get(n.stageId) || "";
+      document.getElementById("drawer-title").textContent = n.title || "";
+      document.getElementById("drawer-desc").textContent = n.desc || n.subtitle || "";
+
+      const badge = document.getElementById("drawer-status-badge");
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border mb-3 ${cfg.badge}`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${cfg.dot}"></span>${escapeHtml(n.statusLabel || cfg.label)}`;
+
+      const metricsEl = document.getElementById("drawer-metrics");
+      const mList = Array.isArray(n.metrics) ? n.metrics : [];
+      metricsEl.style.display = mList.length ? "grid" : "none";
+      metricsEl.innerHTML = mList.slice(0, 3).map(m => `
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div class="text-[10px] text-slate-400 truncate">${escapeHtml(m.label)}</div>
+          <div class="text-xs sm:text-sm font-mono font-semibold text-white mt-1 truncate">${escapeHtml(m.value)}</div>
+        </div>
+      `).join("");
+
+      const hasConfig = n.config && typeof n.config === "object" && Object.keys(n.config).length > 0;
+      document.getElementById("drawer-config-wrap").style.display = hasConfig ? "block" : "none";
+      if (hasConfig) {
+        document.getElementById("drawer-config").textContent = JSON.stringify(n.config, null, 2);
+      }
+
+      const notesList = Array.isArray(n.notes) ? n.notes : [];
+      document.getElementById("drawer-notes-wrap").style.display = notesList.length ? "block" : "none";
+      document.getElementById("drawer-notes").innerHTML = notesList.map(line => {
+        const text = String(line);
+        let cls = "text-slate-300";
+        if (text.startsWith("[OK]")) cls = "text-emerald-300";
+        else if (text.startsWith("[WARN]")) cls = "text-amber-300";
+        else if (text.startsWith("[ERR]")) cls = "text-rose-400";
+        else if (text.startsWith("[INFO]")) cls = "text-sky-300";
+        return `<div class="${cls} leading-relaxed border-b border-slate-800/60 pb-1.5 last:border-0 last:pb-0">${escapeHtml(text)}</div>`;
+      }).join("");
+
+      backdrop.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        backdrop.classList.remove("opacity-0");
+        drawer.classList.remove("translate-x-full");
+      });
+    }
+
+    function closeDrawer() {
+      backdrop.classList.add("opacity-0");
+      drawer.classList.add("translate-x-full");
+      setTimeout(() => backdrop.classList.add("hidden"), 250);
+    }
+
+    document.getElementById("btn-close-drawer").addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+    window.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+    // 5. Toolbar controls
+    document.getElementById("btn-toggle-anim").addEventListener("click", () => {
+      isAnimating = !isAnimating;
+      document.body.classList.toggle("animations-paused", !isAnimating);
+      document.getElementById("anim-text").textContent = isAnimating ? "Tạm dừng hiệu ứng" : "Chạy hiệu ứng";
+      document.getElementById("anim-dot").className = isAnimating
+        ? "w-2 h-2 rounded-full bg-emerald-400 animate-pulse"
+        : "w-2 h-2 rounded-full bg-slate-500";
+      scheduleDraw();
+    });
+
+    document.getElementById("btn-toggle-labels").addEventListener("click", () => {
+      showLabels = !showLabels;
+      document.getElementById("labels-text").textContent = showLabels ? "Ẩn nhãn đường nối" : "Hiện nhãn đường nối";
+      scheduleDraw();
+    });
+  </script>
+</body>
+</html>
