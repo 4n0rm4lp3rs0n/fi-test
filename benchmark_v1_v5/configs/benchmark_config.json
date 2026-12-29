@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0-spec",
+  "name": "unified_v1_to_v5_benchmark",
+  "tasks": [
+    "nb201_cifar100",
+    "nb201_imagenet16_120",
+    "nb101_cifar10"
+  ],
+  "external_tasks": [
+    "nb201_cifar100",
+    "nb201_imagenet16_120"
+  ],
+  "branches": [
+    "vanilla",
+    "v1_guided",
+    "v2_screen",
+    "v3_d1",
+    "v4_verif",
+    "v5_struct_low"
+  ],
+  "branch_display_names": {
+    "vanilla": "Vanilla (Baseline)",
+    "v1_guided": "V1 (Guided gốc)",
+    "v2_screen": "V2 (v2_screen_adapt)",
+    "v3_d1": "V3 (D1 Dedup)",
+    "v4_verif": "V4 (V4.2 B_requery)",
+    "v5_struct_low": "V5 (v5b_struct_low)"
+  },
+  "surrogate_branches": [
+    "v1_guided",
+    "v2_screen",
+    "v5_struct_low"
+  ],
+  "budget_multiplier": 76,
+  "budget_epochs_by_task": {
+    "nb201_cifar100": 15200,
+    "nb201_imagenet16_120": 15200,
+    "nb101_cifar10": 8208
+  },
+  "require_train_times": true,
+  "n_boot": 20000,
+  "boot_seed": 0,
+  "alpha": 0.05,
+  "algorithm_config": {
+    "budget_multiplier": 76,
+    "max_epochs": null,
+    "n_init": 10,
+    "pop_size": 10,
+    "tournament_size": 3,
+    "mutation_rate": 0.05,
+    "batch_size": 2,
+    "pool_size": 24,
+    "n_estimators": 100,
+    "min_samples_leaf": 2,
+    "n_warmup": 16,
+    "beta": 0.5,
+    "v5a_model_type": "et",
+    "v5c_low_model_type": "et",
+    "v5c_high_model_type": "rf",
+    "v5c_low_refit_batches": 2,
+    "n_min_cf": 16,
+    "oof_folds": 5,
+    "r_low_nb201": 0.30,
+    "r_low_nb101": 0.50,
+    "k_init": 2,
+    "l_low_nb201": 14,
+    "l_low_nb101": 6,
+    "k_prom": 2
+  },
+  "v1_config": {
+    "n_warmup": 16,
+    "refit_batches": 4,
+    "n_estimators": 100,
+    "alpha": 4.0,
+    "beta": 4.0,
+    "eps": 0.001,
+    "diag_pool_size": 24
+  },
+  "v2_config": {
+    "source": "gini",
+    "alpha": 8.0,
+    "beta": 8.0,
+    "use_screen": true,
+    "screen_m": 6,
+    "adaptive": true,
+    "rho": 0.5,
+    "n0": 20.0,
+    "min_n": 10,
+    "cv_folds": 5,
+    "rf_trees": 100,
+    "refit_batches": 2
+  },
+  "v4_config": {
+    "search_calls": 68,
+    "finalists": 4,
+    "verif_repeats_per_finalist": 2
+  },
+  "locked_targets": {
+    "nb201_cifar100": {
+      "tau_med": 0.7302333414554596,
+      "tau_q25": 0.7218250036239624,
+      "tau_99pct": 0.722931008040905
+    },
+    "nb201_imagenet16_120": {
+      "tau_med": 0.46025000512599945,
+      "tau_q25": 0.45395833253860474,
+      "tau_99pct": 0.45564750507473945
+    },
+    "nb101_cifar10": {
+      "tau_med": 0.9439603388309479,
+      "tau_q25": 0.941089078783989,
+      "tau_99pct": 0.9345207354426384
+    }
+  },
+  "family_1_vs_vanilla": [
+    ["v1_guided", "vanilla"],
+    ["v2_screen", "vanilla"],
+    ["v3_d1", "vanilla"],
+    ["v4_verif", "vanilla"],
+    ["v5_struct_low", "vanilla"]
+  ],
+  "family_2_progression": [
+    ["v5_struct_low", "v3_d1"],
+    ["v5_struct_low", "v4_verif"],
+    ["v4_verif", "v3_d1"]
+  ],
+  "dry_run_seeds": [888001, 888002]
+}

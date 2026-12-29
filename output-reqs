@@ -1,0 +1,10 @@
+output cần thiết:
+
+bề ngoài (cho 5 version (nếu 1 v có nhiều bản thì lấy cái tốt nhất), 1 seed (mới hoàn toàn), nasbench201 (imagenet,cifar), chung 1 budget):
+mã genome mà validation accuracy cao nhất đạt được
+validation và test accuracy của genome đó
+tìm được trong epoch mấy
+tài nguyên hao tổn (tổng thời gian tốn khi tra, tổng epoch,...) 
+
+bên trong (cho 5 version (nếu 1 v có nhiều bản thì lấy cái tốt nhất), 1 seed và 300 seed (mới hoàn toàn), chung budget, nasbench101 và nasbench201 (imagenet, cifar)):
+các độ đo đã sử dụng như những lần trước (spearman, wilcoxon,...), lưu ý là phải có chú thích là nó được dùng để đo cái gì, thể hiện điều gì
